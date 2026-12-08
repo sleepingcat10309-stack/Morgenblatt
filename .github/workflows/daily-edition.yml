@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   generate-edition:
@@ -23,6 +24,7 @@ jobs:
 
       - name: Generate Today's Edition
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FORCE_NEW: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python3 scripts/generate_edition.py
