@@ -1,0 +1,17 @@
+{
+  "description": "Anti-Duplikat-Gedächtnis: Bereits berichtete Fakten und Artikel der letzten Ausgaben.",
+  "items": [
+    { "date": "2026-12-08", "id": "tech-nothing", "topic": "Nothing 199-Dollar KI-Notiz-Ohrhörer Launch" },
+    { "date": "2026-12-08", "id": "tech-muse", "topic": "Metas KI-Agent Muse startet in Deutschland" },
+    { "date": "2026-12-08", "id": "tech-security", "topic": "TeamViewer kritischer Bug, Microsoft Exchange Zero-Day, Ionos-Cyberangriff, HashiCorp CI, Australia Post Hack" },
+    { "date": "2026-12-08", "id": "tech-sculta", "topic": "GitHub wrong-nebula/sculta 1.2 MB Rust Blender für KI-Agenten" },
+    { "date": "2026-12-08", "id": "tech-pi-libre", "topic": "Raspberry Pi 5 Suspend-to-RAM, Linux 5.10/5.15 EOL, LibreOffice Rekorde, War Thunder Forum Schließung" },
+    { "date": "2026-12-08", "id": "tech-roman", "topic": "Erste Bilder des NASA-Weltraumteleskops Roman" },
+    { "date": "2026-12-08", "id": "tech-wsm-lyra", "topic": "GitHub WSM (macOS auf Windows), vphone-windows (iOS QEMU), larp (Xbox D3D12), Lyra 326M LLM auf RTX 3060 Ti" },
+    { "date": "2026-12-08", "id": "at-briefing", "topic": "ÖFB Nicolas Seiwald Ausfall, OÖN Einkaufs-Paradox, Tod Cornelia Froboess, Theatersommer Haag" },
+    { "date": "2026-12-08", "id": "at-nachbarschaft", "topic": "Ulrich Siegmund (AfD) Ministerpräsident Sachsen-Anhalt" },
+    { "date": "2026-12-08", "id": "ww-chips", "topic": "Elektroindustrie gehen KI-Chips aus" },
+    { "date": "2026-12-08", "id": "ww-audi-aktien", "topic": "Audi Neckarsulm bleibt / US-Werk abgesagt, BVerfG Aktienverlust-Steuerregel, Insolvenzen & Chemieindustrie 2026, Thyssenkrupp" },
+    { "date": "2026-12-08", "id": "ww-frankreich", "topic": "Frankreich 8 weitere AKW & Misstrauensvotum, Ocasio-Cortez US-Senat" }
+  ]
+}

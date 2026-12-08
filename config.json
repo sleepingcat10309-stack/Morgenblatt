@@ -1,0 +1,43 @@
+{
+  "newspaper_name": "Morgenblatt",
+  "timezone": "Europe/Vienna",
+  "edition_time": "05:00",
+  "language": "de",
+  "length_mode": "ausfuehrlich",
+  "editorial_rules": {
+    "no_duplicates": true,
+    "dedup_window_days": 30,
+    "toc_highlight_style": "underline",
+    "distribute_highlights_across_pages": true,
+    "section_order": [
+      "tech",
+      "updates",
+      "oesterreich",
+      "welt_wirtschaft"
+    ],
+    "images": "real_only_when_available"
+  },
+  "sources": {
+    "reddit": [
+      { "subreddit": "LocalLLaMA", "section": "tech", "limit": 8 },
+      { "subreddit": "technology", "section": "tech", "limit": 8 },
+      { "subreddit": "MachineLearning", "section": "tech", "limit": 6 },
+      { "subreddit": "programming", "section": "tech", "limit": 6 },
+      { "subreddit": "hardware", "section": "tech", "limit": 6 },
+      { "subreddit": "Austria", "section": "oesterreich", "limit": 6 }
+    ],
+    "github_trending_days": 7,
+    "github_limit": 10,
+    "hackernews_limit": 12,
+    "rss": [
+      { "name": "Heise", "url": "https://www.heise.de/rss/heise-top-atom.xml", "section": "tech", "limit": 8 },
+      { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "section": "tech", "limit": 8 },
+      { "name": "TechCrunch", "url": "https://techcrunch.com/feed/", "section": "tech", "limit": 8 },
+      { "name": "ORF News", "url": "https://rss.orf.at/news.xml", "section": "oesterreich", "limit": 10 },
+      { "name": "OÖN", "url": "https://www.nachrichten.at/storage/rss/rss/nachrichten.xml", "section": "oesterreich", "limit": 8 },
+      { "name": "Handelsblatt", "url": "https://www.handelsblatt.com/contentexport/feed/top-themen", "section": "welt_wirtschaft", "limit": 8 },
+      { "name": "Tagesschau Wirtschaft", "url": "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "section": "welt_wirtschaft", "limit": 8 }
+    ]
+  },
+  "user_note_for_next_edition": ""
+}

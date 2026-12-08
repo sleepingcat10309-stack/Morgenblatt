@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#EAE5DC" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<title>Morgenblatt</title>
+<style>
+  :root {
+    --paper: #EAE5DC;
+    --paper-card: #E3DDD2;
+    --ink: #1E1D1B;
+    --ink-muted: #5A5750;
+    --rule: #C6BFB3;
+    --accent: #8C2D19;
+    --status-active: #2E5A44;
+    --status-done: #6B655B;
+    --font-scale: 1;
+  }
+  [data-theme="dark"] {
+    --paper: #1B1A18;
+    --paper-card: #24221F;
+    --ink: #E2DDD3;
+    --ink-muted: #A39D93;
+    --rule: #3A3731;
+    --accent: #D47A5E;
+    --status-active: #6BAF8D;
+    --status-done: #9A948A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    transition: background .2s, color .2s;
+  }
+  .shell {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 88px;
+  }
+  /* Top utility bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+  }
+  .topbar-group { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:active { opacity: .65; }
+  select.btn { padding-right: 6px; }
+
+  /* Masthead */
+  .masthead {
+    text-align: center;
+    padding: 20px 0 14px;
+    border-bottom: 3px double var(--ink);
+    margin-bottom: 18px;
+  }
+  .masthead h1 {
+    margin: 0;
+    font-size: clamp(32px, 8vw, 48px);
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .masthead-meta {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rule);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Themenweiser (Heute im Blatt) */
+  .toc-box {
+    background: var(--paper-card);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+  .toc-title {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 10px;
+  }
+  .toc-section {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 12px 0 4px;
+  }
+  .toc-section:first-of-type { margin-top: 4px; }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px dotted var(--rule);
+    cursor: pointer;
+    font-size: calc(15px * var(--font-scale));
+  }
+  .toc-item:last-child { border-bottom: none; }
+  .toc-headline.underlined {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  .toc-page {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Section header */
+  .section-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 0;
+    margin: 8px 0 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Articles */
+  .article {
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .article:last-child { border-bottom: none; }
+  .kicker {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .headline {
+    margin: 0 0 8px;
+    font-size: calc(24px * var(--font-scale));
+    line-height: 1.22;
+    font-weight: 700;
+  }
+  .article.lead .headline { font-size: calc(29px * var(--font-scale)); }
+  .subheadline {
+    margin: 0 0 12px;
+    font-size: calc(16px * var(--font-scale));
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+  .body p {
+    margin: 0 0 12px;
+    font-size: calc(16.5px * var(--font-scale));
+  }
+  figure {
+    margin: 14px 0;
+    cursor: zoom-in;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+  }
+  figcaption {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .sources {
+    margin-top: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .sources a {
+    color: var(--ink);
+    text-decoration: underline;
+    margin-right: 10px;
+  }
+
+  /* Updates / Dossiers */
+  .update-card {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .update-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .update-topic {
+    font-size: calc(19px * var(--font-scale));
+    font-weight: 700;
+    margin: 0;
+  }
+  .status-pill {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+  }
+  .status-pill.active { color: var(--status-active); }
+  .status-pill.concluded { color: var(--status-done); }
+  .update-recap {
+    font-size: calc(14px * var(--font-scale));
+    color: var(--ink-muted);
+    margin: 0 0 8px;
+  }
+  .update-new {
+    font-size: calc(16px * var(--font-scale));
+    margin: 0;
+  }
+
+  /* Bottom Page Bar */
+  .pager {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 720px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+  }
+
+  /* Lightbox for zoomed images */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 14, 13, 0.94);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    overflow: auto;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 82vh;
+    object-fit: contain;
+    transition: transform .2s;
+  }
+  .lightbox-cap {
+    color: #E2DDD3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    margin-top: 10px;
+    text-align: center;
+    max-width: 640px;
+  }
+  .empty {
+    text-align: center;
+    padding: 60px 16px;
+    color: var(--ink-muted);
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-group">
+      <select id="editionSelect" class="btn" aria-label="Ausgabe wählen"></select>
+    </div>
+    <div class="topbar-group">
+      <button class="btn" id="fontDown" title="Schrift kleiner">A-</button>
+      <button class="btn" id="fontUp" title="Schrift größer">A+</button>
+      <button class="btn" id="themeToggle" title="Tag/Nacht">Nacht</button>
+    </div>
+  </div>
+
+  <main class="shell" id="app">
+    <div class="empty">Lade Ausgabe…</div>
+  </main>
+
+  <nav class="pager" id="pager" style="display:none;">
+    <button class="btn" id="prevPage">‹ Zurück</button>
+    <span id="pageIndicator">Seite 1</span>
+    <button class="btn" id="nextPage">Weiter ›</button>
+  </nav>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" alt="" />
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+
+<script>
+const state = {
+  index: null,
+  edition: null,
+  editionDate: null,
+  pageIdx: 0,
+  fontScale: parseFloat(localStorage.getItem('mb_font') || '1'),
+  theme: localStorage.getItem('mb_theme') || 'light'
+};
+
+function applyPrefs() {
+  document.documentElement.style.setProperty('--font-scale', state.fontScale);
+  document.documentElement.dataset.theme = state.theme;
+  document.getElementById('themeToggle').textContent = state.theme === 'dark' ? 'Papier' : 'Nacht';
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function fetchJsonCached(url, cacheKey) {
+  try {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    localStorage.setItem(cacheKey, JSON.stringify(data));
+    return data;
+  } catch {
+    const cached = localStorage.getItem(cacheKey);
+    return cached ? JSON.parse(cached) : null;
+  }
+}
+
+async function init() {
+  applyPrefs();
+  state.index = await fetchJsonCached('./editions/index.json', 'mb_index');
+  const sel = document.getElementById('editionSelect');
+  if (!state.index || !state.index.editions || !state.index.editions.length) {
+    document.getElementById('app').innerHTML = '<div class="empty"><h2>Morgenblatt</h2><p>Noch keine Ausgabe vorhanden. Die erste Ausgabe erscheint nach dem ersten Redaktionslauf.</p></div>';
+    return;
+  }
+  sel.innerHTML = state.index.editions.map(e => `<option value="${esc(e.date)}">Nr. ${e.edition_number} · ${esc(e.date)}</option>`).join('');
+  await loadEdition(state.index.latest || state.index.editions[0].date);
+}
+
+async function loadEdition(date) {
+  state.editionDate = date;
+  state.pageIdx = 0;
+  document.getElementById('editionSelect').value = date;
+  state.edition = await fetchJsonCached(`./editions/${date}/edition.json`, `mb_ed_${date}`);
+  render();
+  // Alle Bilder der Ausgabe direkt im Hintergrund für Offline-Lesen zwischenspeichern
+  if (state.edition?.pages) {
+    for (const pg of state.edition.pages) {
+      for (const a of (pg.articles || [])) {
+        const u = a.image ? imgSrc(a.image) : '';
+        if (u) fetch(u).catch(() => {});
+      }
+    }
+  }
+}
+
+function imgSrc(img) {
+  if (!img) return '';
+  const p = typeof img === 'string' ? img : (img.path || img.remote_url || '');
+  if (!p) return '';
+  if (/^https?:\/\//.test(p)) return p;
+  return `./editions/${state.editionDate}/${p}`;
+}
+
+function renderArticle(a, isLead = false) {
+  const src = a.image ? imgSrc(a.image) : '';
+  const fig = src ? `
+    <figure onclick="openLightbox('${esc(src)}', '${esc((a.image.caption || '') + (a.image.credit ? ' — ' + a.image.credit : ''))}')">
+      <img src="${esc(src)}" alt="${esc(a.image.caption || a.headline)}" loading="lazy" onerror="this.closest('figure').style.display='none'" />
+      <figcaption>${esc(a.image.caption || '')}${a.image.credit ? ' <em>(' + esc(a.image.credit) + ')</em>' : ''}</figcaption>
+    </figure>` : '';
+  const body = (a.body || []).map(p => `<p>${esc(p)}</p>`).join('');
+  const srcs = (a.sources && a.sources.length)
+    ? `<div class="sources">Quellen: ${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}</div>`
+    : '';
+  return `
+    <article class="article ${isLead ? 'lead' : ''}" id="art-${esc(a.id)}">
+      ${a.kicker ? `<div class="kicker">${esc(a.kicker)}</div>` : ''}
+      <h2 class="headline">${esc(a.headline)}</h2>
+      ${a.subheadline ? `<p class="subheadline">${esc(a.subheadline)}</p>` : ''}
+      ${fig}
+      <div class="body">${body}</div>
+      ${srcs}
+    </article>`;
+}
+
+function renderFrontPage(ed) {
+  const groups = {};
+  (ed.front_page?.toc || []).forEach(item => {
+    const k = item.section || 'THEMEN';
+    (groups[k] = groups[k] || []).push(item);
+  });
+  const tocHtml = Object.entries(groups).map(([sec, list]) => `
+    <div class="toc-section">${esc(sec)}</div>
+    ${list.map(it => `
+      <div class="toc-item" onclick="goToPageNumber(${it.page})">
+        <span class="toc-headline ${it.underlined ? 'underlined' : ''}">${esc(it.headline)}</span>
+        <span class="toc-page">S. ${it.page}</span>
+      </div>`).join('')}
+  `).join('');
+
+  let lead = null;
+  for (const pg of (ed.pages || [])) {
+    lead = (pg.articles || []).find(a => a.id === ed.front_page?.lead_story_id);
+    if (lead) break;
+  }
+
+  return `
+    <header class="masthead">
+      <h1>${esc(ed.title || 'Morgenblatt')}</h1>
+      <div class="masthead-meta">
+        <span>Ausgabe Nr. ${ed.edition_number || 1}</span>
+        <span>${esc(ed.date)} · 05:00 Uhr</span>
+      </div>
+    </header>
+    <section class="toc-box">
+      <div class="toc-title">Heute im Blatt</div>
+      ${tocHtml}
+    </section>
+    ${lead ? renderArticle(lead, true) : ''}
+  `;
+}
+
+function renderContentPage(pg) {
+  const header = `<div class="section-banner"><span>${esc(pg.section_label || pg.section)}</span><span>Seite ${pg.page_number}</span></div>`;
+  if (pg.section === 'updates') {
+    const list = (pg.updates || []).map(u => `
+      <div class="update-card">
+        <div class="update-head">
+          <h3 class="update-topic">${esc(u.topic)}</h3>
+          <span class="status-pill ${u.status === 'concluded' ? 'concluded' : 'active'}">${u.status === 'concluded' ? 'Abgeschlossen' : 'Laufend'}</span>
+        </div>
+        ${u.recap ? `<p class="update-recap"><strong>Bisher:</strong> ${esc(u.recap)}</p>` : ''}
+        <p class="update-new"><strong>Neu:</strong> ${esc(u.whats_new)}</p>
+      </div>`).join('');
+    return header + list;
+  }
+  const leadId = state.edition?.front_page?.lead_story_id;
+  return header + (pg.articles || []).filter(a => a.id !== leadId).map(a => renderArticle(a, false)).join('');
+}
+
+function render() {
+  const ed = state.edition;
+  if (!ed) return;
+  const totalPages = 1 + (ed.pages ? ed.pages.length : 0);
+  state.pageIdx = Math.max(0, Math.min(state.pageIdx, totalPages - 1));
+  const app = document.getElementById('app');
+  app.innerHTML = state.pageIdx === 0 ? renderFrontPage(ed) : renderContentPage(ed.pages[state.pageIdx - 1]);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  const pager = document.getElementById('pager');
+  pager.style.display = 'flex';
+  document.getElementById('pageIndicator').textContent = `Seite ${state.pageIdx + 1} / ${totalPages}`;
+  document.getElementById('prevPage').disabled = state.pageIdx === 0;
+  document.getElementById('nextPage').disabled = state.pageIdx >= totalPages - 1;
+}
+
+function goToPageNumber(num) {
+  state.pageIdx = Math.max(0, num - 1);
+  render();
+}
+
+function openLightbox(src, cap) {
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCap').textContent = cap;
+  lb.classList.add('open');
+}
+document.getElementById('lightbox').addEventListener('click', () => {
+  document.getElementById('lightbox').classList.remove('open');
+});
+document.getElementById('prevPage').onclick = () => { state.pageIdx--; render(); };
+document.getElementById('nextPage').onclick = () => { state.pageIdx++; render(); };
+document.getElementById('editionSelect').onchange = e => loadEdition(e.target.value);
+document.getElementById('fontUp').onclick = () => { state.fontScale = Math.min(1.4, +(state.fontScale + 0.1).toFixed(2)); localStorage.setItem('mb_font', state.fontScale); applyPrefs(); };
+document.getElementById('fontDown').onclick = () => { state.fontScale = Math.max(0.8, +(state.fontScale - 0.1).toFixed(2)); localStorage.setItem('mb_font', state.fontScale); applyPrefs(); };
+document.getElementById('themeToggle').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('mb_theme', state.theme); applyPrefs(); };
+
+// Swipe navigation on mobile
+let touchX = null;
+document.addEventListener('touchstart', e => { if (e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) > 70) {
+    if (dx < 0) state.pageIdx++;
+    else state.pageIdx--;
+    render();
+  }
+}, { passive: true });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+init();
+</script>
+</body>
+</html>

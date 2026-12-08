@@ -1,0 +1,19 @@
+{
+  "name": "Morgenblatt",
+  "short_name": "Morgenblatt",
+  "description": "Deine persönliche tägliche Morgenzeitung – Tech, Österreich, Welt & Wirtschaft.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAE5DC",
+  "theme_color": "#EAE5DC",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

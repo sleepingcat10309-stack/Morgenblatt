@@ -1,0 +1,26 @@
+{
+  "description": "Laufende Update-Dossiers (status: active | concluded). Nur echte neue Entwicklungen kommen auf die Updates-Seite.",
+  "dossiers": [
+    {
+      "dossier_id": "nvidia-jensen-huang",
+      "topic": "Nvidia & Jensen Huang: Politischer Druck und Chip-Umleitungen",
+      "status": "active",
+      "last_updated": "2026-12-08",
+      "summary": "Druck wegen Trump-Ballsaal-Spenden (Chefjurist widersprach Huang) + Berichte über KI-Chip-Schmuggel."
+    },
+    {
+      "dossier_id": "tesla-spacex-fusion",
+      "topic": "Elon Musk: Fusionsgespräche zwischen Tesla und SpaceX",
+      "status": "concluded",
+      "last_updated": "2026-12-08",
+      "summary": "Fusionsgespräche wurden am 08.12.2026 abrupt beendet."
+    },
+    {
+      "dossier_id": "nyt-vs-spacexai",
+      "topic": "KI-Urheberrecht: New York Times verklagt SpaceXAI wegen Grok",
+      "status": "active",
+      "last_updated": "2026-12-08",
+      "summary": "NYT verklagt SpaceXAI wegen angeblichem Grok-Training auf urheberrechtlichen Artikeln."
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "edition_number": 1,
+  "date": "2026-12-08",
+  "published_at": "2026-12-08T05:00:00+01:00",
+  "title": "Morgenblatt",
+  "front_page": {
+    "lead_story_id": "tech-nothing",
+    "toc": [
+      {
+        "section": "TECH",
+        "headline": "Nothing greift mit 199-Dollar-KI-Notiz-Ohrhörern an",
+        "page": 1,
+        "underlined": true,
+        "article_id": "tech-nothing"
+      },
+      {
+        "section": "TECH",
+        "headline": "Sculta: 1,2 MB schwerer Rust-Blender speziell für KI-Agenten",
+        "page": 2,
+        "underlined": true,
+        "article_id": "tech-sculta"
+      },
+      {
+        "section": "TECH",
+        "headline": "Metas KI-Agent „Muse“ startet in Deutschland · Kritische TeamViewer-Lücke",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-muse"
+      },
+      {
+        "section": "TECH",
+        "headline": "Erste Aufnahmen des Weltraumteleskops Roman · macOS-Apps nativ auf Windows",
+        "page": 3,
+        "underlined": true,
+        "article_id": "tech-roman"
+      },
+      {
+        "section": "UPDATES",
+        "headline": "Nvidia-Chef Jensen Huang unter Druck · Tesla/SpaceX-Fusion abgesagt",
+        "page": 4,
+        "underlined": false,
+        "article_id": "updates"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "ÖFB-Ausfall Seiwald, das Einkaufs-Paradox & Abschied von Cornelia Froboess",
+        "page": 5,
+        "underlined": false,
+        "article_id": "at-briefing"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Der Elektroindustrie gehen die KI-Chips aus · Audi hält an Neckarsulm fest",
+        "page": 6,
+        "underlined": true,
+        "article_id": "ww-chips"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 2,
+      "section": "tech",
+      "section_label": "Tech · KI & Sicherheit",
+      "articles": [
+        {
+          "id": "tech-nothing",
+          "kicker": "PRODUKT-LAUNCH",
+          "headline": "Nothing schickt 199-Dollar-Ohrhörer mit KI-Notizfunktion ins Rennen",
+          "subheadline": "Erster großer Vorstoß des Hardware-Herstellers in Richtung KI-Produktivität – Gespräche und Gedanken direkt am Ohr festhalten.",
+          "body": [
+            "Nothing erweitert sein Hardware-Portfolio um ein neues Paar In-Ear-Kopfhörer für 199 US-Dollar, das gezielt auf KI-gestützte Notizen und Alltagsproduktivität ausgelegt ist. Statt nur auf Klangqualität und transparentes Design zu setzen, positioniert das Unternehmen die Ohrhörer als ständigen Aufnahme- und Strukturierungshelfer.",
+            "Mit einem schnellen Griff ans Ohr lassen sich Sprachnotizen, Meetings oder spontane Ideen direkt erfassen und automatisiert zusammenfassen. Für Nothing ist der Launch ein strategischer Test: Nachdem reine KI-Pins am Markt gescheitert sind, setzen immer mehr Hersteller auf Formfaktoren, die Menschen ohnehin täglich tragen."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/nothing-earbuds.jpg",
+            "caption": "Nothings neue 199-Dollar-Ohrhörer verbinden klassisches Audio-Design mit direkter KI-Notizfunktion.",
+            "credit": "TechCrunch / Nothing"
+          },
+          "sources": [
+            { "label": "TechCrunch", "url": "https://techcrunch.com/2026/12/08/nothings-199-notetaking-earbuds-is-the-companys-first-bet-at-ai-productivity/" },
+            { "label": "The Verge", "url": "https://www.theverge.com/tech/1051816/nothing-ear-note-recorder-headphones" }
+          ]
+        },
+        {
+          "id": "tech-muse",
+          "kicker": "KI-AGENTEN",
+          "headline": "Metas KI-Agent „Muse“ startet in Deutschland",
+          "subheadline": "Nach Verzögerungen rund um europäische Regulierung rollt Meta seinen Assistenten nun auch im deutschsprachigen Raum aus.",
+          "body": [
+            "Meta bringt seinen KI-Agenten „Muse“ offiziell nach Deutschland. Der Dienst soll alltägliche Aufgaben, Recherche und kreative Workflows direkt in Metas Ökosystem verknüpfen und tritt damit in direkte Konkurrenz zu den Agenten-Angeboten von OpenAI, Google und Anthropic.",
+            "Spannend bleibt vor allem die Frage, wie eng Datenschutzvorgaben den Funktionsumfang in der EU im Vergleich zur US-Version begrenzen – und wie schnell sich der Dienst auf Österreich und den restlichen DACH-Raum ausweitet."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "Heise", "url": "https://www.heise.de/news/Metas-KI-Agent-Muse-startet-in-Deutschland-11551949.html" }
+          ]
+        },
+        {
+          "id": "tech-security",
+          "kicker": "IT-SICHERHEIT",
+          "headline": "Alarmstufe Rot bei TeamViewer und Microsoft Exchange – Ionos-Angriff größer als gedacht",
+          "subheadline": "Administratoren sollten heute sofort patchen: Gleich zwei weit verbreitete Enterprise-Tools melden aktiv ausgenutzte Lücken.",
+          "body": [
+            "Gleich mehrere schwere Sicherheitsmeldungen prägen den Tag: TeamViewer ruft Nutzer dringend zu einem sofortigen Software-Update auf, nachdem eine Schwachstelle bekannt wurde, über die Angreifer die Kontrolle über fremde Geräte übernehmen können.",
+            "Parallel warnt Heise vor einer aktiv ausgenutzten Zero-Day-Lücke in Microsoft Exchange. Zudem werden neue Details zum Cyberangriff auf den Hosting-Anbieter Ionos bekannt – demnach waren deutlich mehr Konzernteile betroffen als anfangs vermutet. Auch bei HashiCorp gab es ein Sicherheitsupdate zu den internen CI-Systemen, und bei Australia Post wurden Daten von rund fünf Millionen Kunden abgegriffen."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "TechCrunch", "url": "https://techcrunch.com/2026/12/08/teamviewer-urges-immediate-software-update-after-new-bug-allows-hackers-to-take-control-of-users-devices/" },
+            { "label": "Heise (Exchange)", "url": "https://www.heise.de/news/Microsoft-Exchange-Jetzt-handeln-Angreifer-nutzen-Zero-Day-Luecke-11551449.html" },
+            { "label": "Heise (Ionos)", "url": "https://www.heise.de/news/Viele-Konzernteile-betroffen-So-massiv-war-der-Cyberangriff-auf-Ionos-11550329.html" }
+          ]
+        },
+        {
+          "id": "tech-sculta",
+          "kicker": "GITHUB-FUND DES TAGES",
+          "headline": "Sculta: Ein 1,2 MB schwerer Rust-Nachbau von Blender – gebaut für KI-Agenten",
+          "subheadline": "Über 13.600 Sterne in wenigen Tagen: Eine winzige 3D-B-Rep-Engine mit CLI und eigenem MCP-Server.",
+          "body": [
+            "Auf GitHub sorgt das Projekt „wrong-nebula/sculta“ derzeit für gewaltiges Aufsehen und katapultiert sich mit über 13.600 Sternen an die Spitze der Trends. Die Entwickler haben eine nur 1,2 Megabyte große, komplett in Rust geschriebene Headless-3D-Engine entwickelt, die speziell für autonome KI-Agenten gedacht ist.",
+            "Statt das riesige Blender-Paket über fragile Python-Skripte fernzusteuern, bringt Sculta eine echte B-Rep-Modellierungs-Engine, ein schlankes Kommandozeilen-Interface und direkt einen MCP-Server mit. Damit können KI-Modelle präzise 3D-Objekte und CAD-ähnliche Geometrien extrem schnell und reproduzierbar erzeugen."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/sculta.png",
+            "remote_url": "https://opengraph.githubassets.com/1/wrong-nebula/sculta",
+            "caption": "GitHub-Vorschau von wrong-nebula/sculta – über 13.600 Sterne in der ersten Woche.",
+            "credit": "GitHub / wrong-nebula"
+          },
+          "sources": [
+            { "label": "GitHub", "url": "https://github.com/wrong-nebula/sculta" }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "section": "tech",
+      "section_label": "Tech · Hardware, Open Source & Raumfahrt",
+      "articles": [
+        {
+          "id": "tech-pi-libre",
+          "kicker": "KURZ GEMELDET · HARDWARE & OPEN SOURCE",
+          "headline": "Raspberry Pi 5 lernt Suspend-to-RAM · LibreOffice bricht Spendenrekorde",
+          "subheadline": "Zwei gute Nachrichten für Bastler und Befürworter offener Software.",
+          "body": [
+            "Der Raspberry Pi 5 beherrscht nun endlich Suspend-to-RAM und kann damit im Leerlauf deutlich sparsamer schlafen – ein Feature, das sich die Community seit dem Marktstart gewünscht hat. Gleichzeitig verabschieden sich die langjährigen Linux-LTS-Kernel 5.10 und 5.15 endgültig in den Ruhestand.",
+            "Auf Hacker News sorgt zudem LibreOffice für Schlagzeilen: Laut Mitgründer verzeichnet die freie Office-Suite derzeit Rekordwerte bei Downloads und Spenden, weil immer mehr Nutzer und Institutionen Alternativen zu US-Cloud-Ökosystemen suchen. Und eine kleine Kuriosität am Rande: Das berüchtigte „War Thunder“-Forum, das in den letzten Jahren wiederholt durch Leaks echter geheimer Militärdokumente von Spielern auffiel, schließt seine Pforten."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "Heise (Pi 5)", "url": "https://www.heise.de/news/Stromsparen-Raspberry-Pi-5-lernt-Suspend-to-RAM-11551837.html" },
+            { "label": "Hacker News (LibreOffice)", "url": "https://gadgeteer.co.za/libreoffice-breaks-download-and-donation-records-as-users-flee-us-based-tech-co-founder-says/" },
+            { "label": "War Thunder", "url": "https://warthunder.com/en/news/10366-the-war-thunder-forum-closure-en" }
+          ]
+        },
+        {
+          "id": "tech-roman",
+          "kicker": "RAUMFAHRT & WISSENSCHAFT",
+          "headline": "Erste Bilder des Weltraumteleskops Roman: Riesige Aufnahmen, unzählige Details",
+          "subheadline": "Das neue NASA-Teleskop liefert seine ersten wissenschaftlichen Eindrücke – mit einem Blickfeld, das Hubble in den Schatten stellt.",
+          "body": [
+            "Das Nancy-Grace-Roman-Weltraumteleskop hat seine ersten großen Aufnahmen geliefert – und die Fachwelt zeigt sich begeistert. Durch sein enorm weites Sichtfeld kann Roman riesige Himmelsausschnitte in einem einzigen Bild erfassen, ohne dabei an Schärfe einzubüßen.",
+            "Während das James-Webb-Teleskop tief in winzige Ausschnitte des Kosmos hineinzoomt, soll Roman ganze Galaxienfelder kartieren, Dunkle Energie vermessen und tausende neue Exoplaneten aufspüren."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/roman-telescope.jpg",
+            "caption": "Erste Eindrücke des Weltraumteleskops Roman mit gewaltigem Sichtfeld.",
+            "credit": "Heise / NASA"
+          },
+          "sources": [
+            { "label": "Heise", "url": "https://www.heise.de/news/Riesige-Aufnahmen-unzaehlige-Details-Erste-Bilder-des-Weltraumteleskops-Roman-11552428.html" }
+          ]
+        },
+        {
+          "id": "tech-wsm-lyra",
+          "kicker": "GITHUB-SZENE",
+          "headline": "macOS- und iOS-Apps direkt im Windows-Fenster – plus ein eigenes LLM von einer RTX 3060 Ti",
+          "subheadline": "Die Entwickler-Community auf GitHub liefert diese Woche ungewöhnlich mutige System- und KI-Projekte.",
+          "body": [
+            "Gleich zwei Kompatibilitäts-Projekte ziehen auf GitHub tausende Entwickler an: „WSM“ (5.600 Sterne) ermöglicht es, macOS-Anwendungen über eine Hintergrund-Laufzeit direkt als integrierte Fenster auf dem Windows-Desktop auszuführen. Daneben zeigt „vphone-windows“, wie sich ein komplettes iOS über QEMU und Vulkan-GPU-Rendering im Windows-Fenster emulieren lässt – und „larp“ (11.300 Sterne) arbeitet an einer Open-Source-D3D12-Kompatibilitätsschicht für Xbox-Series-Titel unter Windows.",
+            "Für lokale KI-Fans ebenfalls ein Hingucker: Das Projekt „Lyra“ dokumentiert einen 326-Millionen-Parameter-Transformer, der komplett von Grund auf auf 6,4 Milliarden Tokens trainiert wurde – und zwar auf einer einzigen consumer-tauglichen RTX 3060 Ti."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/wsm.png",
+            "remote_url": "https://opengraph.githubassets.com/1/mxhm11cr/WSM",
+            "caption": "WSM bringt macOS-Anwendungen als eigene Fenster auf den Windows-Desktop.",
+            "credit": "GitHub / mxhm11cr"
+          },
+          "sources": [
+            { "label": "GitHub WSM", "url": "https://github.com/mxhm11cr/WSM" },
+            { "label": "GitHub Lyra", "url": "https://github.com/luka0x12/Lyra" },
+            { "label": "GitHub vphone", "url": "https://github.com/atomsprout/vphone-windows" }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "section": "updates",
+      "section_label": "Updates & Dossiers",
+      "updates": [
+        {
+          "dossier_id": "nvidia-jensen-huang",
+          "topic": "Nvidia & Jensen Huang: Politischer Druck und Chip-Umleitungen",
+          "status": "active",
+          "recap": "Nvidia steht als wichtigster KI-Chip-Lieferant der Welt seit Monaten im Fokus von US-Exportkontrollen und politischer Nähe zum Weißen Haus.",
+          "whats_new": "Jensen Huang gerät aktuell doppelt unter Druck: Zum einen gibt es Kontroversen um Spenden für den von US-Präsident Trump geplanten Ballsaal am Weißen Haus – wobei dem Nvidia-Chef laut Berichten sogar sein eigener Chefjurist widersprochen hat. Zum anderen zeigt ein neuer TechCrunch-Bericht, dass Nvidia von umgeleiteten KI-Chips offenbar weiterhin oft erst durch Journalisten erfährt.",
+          "sources": [
+            { "label": "Tagesschau", "url": "https://www.tagesschau.de/wirtschaft/unternehmen/nvidia-chefjursit-widerspricht-huang-100.html" },
+            { "label": "TechCrunch", "url": "https://techcrunch.com/2026/12/08/nvidia-keeps-finding-out-about-chip-diversion-from-journalists/" }
+          ]
+        },
+        {
+          "dossier_id": "tesla-spacex-fusion",
+          "topic": "Elon Musk: Fusionsgespräche zwischen Tesla und SpaceX",
+          "status": "concluded",
+          "recap": "Zuletzt wurde intensiv über eine mögliche engere Zusammenlegung von Elon Musks beiden Flaggschiff-Konzernen Tesla und SpaceX verhandelt.",
+          "whats_new": "Rückschlag für Musk: Tesla und SpaceX haben die Fusionsgespräche abrupt beendet. Das Vorhaben ist damit vorerst vom Tisch und dieses Dossier abgeschlossen.",
+          "sources": [
+            { "label": "Heise", "url": "https://www.heise.de/news/Rueckschlag-fuer-Elon-Musk-Tesla-und-SpaceX-beenden-abrupt-Fusionsgespraeche-11551829.html" }
+          ]
+        },
+        {
+          "dossier_id": "nyt-vs-spacexai",
+          "topic": "KI-Urheberrecht: New York Times verklagt SpaceXAI wegen Grok",
+          "status": "active",
+          "recap": "Große Medienhäuser ziehen weltweit gegen KI-Anbieter wegen unlizenziertem Training auf journalistischen Artikeln vor Gericht.",
+          "whats_new": "Die New York Times hat nun Klage gegen SpaceXAI eingereicht – der Vorwurf lautet, das Sprachmodell Grok sei mit urheberrechtlich geschützten Artikeln der Zeitung trainiert worden.",
+          "sources": [
+            { "label": "TechCrunch", "url": "https://techcrunch.com/2026/12/08/the-new-york-times-sues-spacexai-for-allegedly-training-grok-on-its-copyrighted-work/" }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "section": "oesterreich",
+      "section_label": "Österreich",
+      "articles": [
+        {
+          "id": "at-briefing",
+          "kicker": "HANDEL, SPORT & KULTUR",
+          "headline": "ÖFB-Dämpfer um Nicolas Seiwald · Das Einkaufs-Paradox im heimischen Handel",
+          "subheadline": "Kompakter Überblick über die wichtigsten Meldungen aus Österreich und Oberösterreich.",
+          "body": [
+            "Sportlich gibt es schlechte Nachrichten für das österreichische Nationalteam: ÖFB-Teamspieler Nicolas Seiwald fällt verletzungsbedingt bis Jahresende aus – ein herber Verlust für die verbleibenden Wochen des Jahres.",
+            "Wirtschaftlich beschäftigt Oberösterreich derzeit das sogenannte „Einkaufs-Paradox“ im Handel: Während Konsumenten einerseits stark auf Preise achten und sparen, verändern sich gleichzeitig die Erwartungen an regionale Geschäfte und Online-Komfort spürbar.",
+            "Kulturell blickt der deutschsprachige Raum heute traurig auf den Tod von Schauspielerin und Sängerin Cornelia „Conny“ Froboess, die im Alter von 83 Jahren im Kreise ihrer Familie verstorben ist. Aus dem Mostviertel und dem Raum Steyr gibt es zudem schon den ersten Ausblick auf die nächste Saison: Der Theatersommer Haag holt Adele Neuhauser und Gerti Drassl auf die Bühne."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "OÖN (Sport)", "url": "https://www.nachrichten.at/sport/fussball/fussball-oesterreich/oefb-teamspieler-seiwald-faellt-bis-jahresende-aus;art127116,4240394" },
+            { "label": "OÖN (Wirtschaft)", "url": "https://www.nachrichten.at/wirtschaft/einkaufs-paradox;art15,4240386" },
+            { "label": "ORF (Froboess)", "url": "https://orf.at/stories/3450455/" }
+          ]
+        },
+        {
+          "id": "at-nachbarschaft",
+          "kicker": "NACHBARLAND & EUROPA",
+          "headline": "Turbulenzen im Landtag von Magdeburg – hohe Aufmerksamkeit auch in Österreich",
+          "subheadline": "Die Wahl von Ulrich Siegmund (AfD) zum Ministerpräsidenten in Sachsen-Anhalt sorgt über Deutschland hinaus für heftige Reaktionen.",
+          "body": [
+            "Im Nachbarland Deutschland dominiert heute ein politisches Beben die Schlagzeilen: Im Landtag von Sachsen-Anhalt wurde Ulrich Siegmund (AfD) zum Ministerpräsidenten gewählt – begleitet von Chaos und starken Emotionen im Parlament.",
+            "Da Österreich wirtschaftlich und politisch eng mit Deutschland verflochten ist, verfolgen Beobachter in Wien und den Bundesländern genau, wie sich die politische Verschiebung auf den künftigen Kurs der deutschen Bundes- und Landespolitik auswirkt."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "ORF News", "url": "https://orf.at/stories/3450445/" }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "section": "welt_wirtschaft",
+      "section_label": "Welt & Wirtschaft",
+      "articles": [
+        {
+          "id": "ww-chips",
+          "kicker": "INDUSTRIE & KI-BOOM",
+          "headline": "Der Elektroindustrie gehen die Chips für Künstliche Intelligenz aus",
+          "subheadline": "Der weltweite KI-Hunger treibt die Nachfrage – doch Engpässe bremsen europäische Hersteller aus.",
+          "body": [
+            "Eigentlich gilt die Elektro- und Elektronikindustrie als einer der größten Profiteure des globalen KI-Booms. Doch immer mehr Unternehmen schlagen Alarm: Die benötigten Hochleistungs-Chips werden knapp, Lieferzeiten ziehen an und US-Hyperscaler saugen einen Großteil der weltweiten Fertigungskapazitäten auf.",
+            "Für europäische Industrieunternehmen entsteht damit ein gefährliches Nadelöhr – gerade jetzt, wo klassische Branchen wie Chemie und Maschinenbau ohnehin unter schwacher Konjunktur leiden."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/wallstreet.jpg",
+            "remote_url": "https://images.handelsblatt.com/P-73zvwpCO2y/cover/900/506/0/0/75/75/0.5/0.5/wall-street.jpeg",
+            "caption": "An den internationalen Finanzmärkten bleibt der globale KI-Chip-Boom der zentrale Kurstreiber.",
+            "credit": "Handelsblatt"
+          },
+          "sources": [
+            { "label": "Tagesschau Wirtschaft", "url": "https://www.tagesschau.de/wirtschaft/unternehmen/ki-boom-elektroindustrie-100.html" }
+          ]
+        },
+        {
+          "id": "ww-audi-aktien",
+          "kicker": "KONZERNE & MÄRKTE",
+          "headline": "Audi hält an Neckarsulm fest, streicht aber US-Werk – Verfassungsgericht kippt Aktien-Steuerregel",
+          "subheadline": "Wichtige Weichenstellungen für Autoindustrie, Anleger und den Industriestandort.",
+          "body": [
+            "Bei Audi ist eine wegweisende Standortentscheidung gefallen: Das traditionsreiche Werk in Neckarsulm bleibt erhalten, allerdings nur unter der Bedingung deutlicher Kostensenkungen – ein spürbarer Stellenabbau droht. Gleichzeitig hat der Aufsichtsrat die Pläne für ein neues Werk in den USA gestoppt.",
+            "Positive Nachrichten gibt es hingegen für Privatanleger: Das deutsche Bundesverfassungsgericht hat die bisherige steuerliche Beschränkung bei der Verrechnung von Aktienverlusten für verfassungswidrig erklärt. Weniger erfreulich bleibt die breite Wirtschaftslage: Die Zahl der Firmeninsolvenzen steigt deutlich, die Chemieindustrie steckt im vierten schwierigen Jahr in Folge, und auch Thyssenkrupp rechnet weiter mit Gegenwind."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "Tagesschau (Audi)", "url": "https://www.tagesschau.de/wirtschaft/unternehmen/audi-286.html" },
+            { "label": "Tagesschau (Aktien)", "url": "https://www.tagesschau.de/wirtschaft/verbraucher/aktiengewinne-versteuern-bundesverfassungsgericht-100.html" },
+            { "label": "Tagesschau (Insolvenzen)", "url": "https://www.tagesschau.de/wirtschaft/unternehmen/insolvenzen-pleiten-krise-100.html" }
+          ]
+        },
+        {
+          "id": "ww-frankreich",
+          "kicker": "ENERGIE & WELTPOLITIK",
+          "headline": "Frankreich plant acht weitere Atomkraftwerke – während der Regierung das Misstrauen droht",
+          "subheadline": "Paris setzt langfristig massiv auf Kernkraft, steht innenpolitisch aber unter enormem Druck.",
+          "body": [
+            "Frankreich will seine Nuklearstrategie weiter ausbauen und plant den Bau von acht zusätzlichen Atomkraftwerken. Damit unterstreicht Paris seinen Anspruch auf günstige, planbare Grundlastenergie – nicht zuletzt für die wachsende Zahl energiehungriger Rechenzentren und Industriebetriebe.",
+            "Kurzfristig wackelt allerdings die politische Stabilität: Der französischen Regierung droht erneut ein Misstrauensvotum, was auch an den europäischen Anleihemärkten aufmerksam beobachtet wird. In den USA kündigte unterdessen die bekannte Demokratin Alexandria Ocasio-Cortez an, für den US-Senat kandidieren zu wollen."
+          ],
+          "is_highlight": false,
+          "sources": [
+            { "label": "ORF (AKW)", "url": "https://orf.at/stories/3450458/" },
+            { "label": "ORF (Regierung)", "url": "https://orf.at/stories/3450461/" },
+            { "label": "ORF (USA)", "url": "https://orf.at/stories/3450454/" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "edition_number": 1,
+  "date": "YYYY-MM-DD",
+  "published_at": "YYYY-MM-DDT05:00:00+01:00",
+  "title": "Morgenblatt",
+  "front_page": {
+    "lead_story_id": "tech-1",
+    "toc": [
+      {
+        "section": "TECH",
+        "headline": "Beispiel-Schlagzeile",
+        "page": 2,
+        "underlined": true,
+        "article_id": "tech-1"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 2,
+      "section": "tech",
+      "section_label": "Tech",
+      "articles": [
+        {
+          "id": "tech-1",
+          "kicker": "KI & HARDWARE",
+          "headline": "Überschrift",
+          "subheadline": "Kurze Unterzeile",
+          "body": ["Absatz 1...", "Absatz 2..."],
+          "is_highlight": true,
+          "image": {
+            "path": "images/tech-1.jpg",
+            "caption": "Bildunterschrift",
+            "credit": "Reddit / r/LocalLLaMA"
+          },
+          "sources": [
+            { "label": "Reddit", "url": "https://..." }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "section": "updates",
+      "section_label": "Updates & Dossiers",
+      "updates": [
+        {
+          "dossier_id": "beispiel-dossier",
+          "topic": "Themenname",
+          "status": "active",
+          "recap": "1 Satz: Was bisher geschah.",
+          "whats_new": "Nur die wirklich neue Entwicklung.",
+          "sources": []
+        }
+      ]
+    }
+  ]
+}
