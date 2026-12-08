@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
 <meta name="theme-color" content="#EAE5DC" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -10,10 +10,11 @@
 <style>
   :root {
     --paper: #EAE5DC;
-    --paper-card: #E3DDD2;
+    --paper-card: #E2DCD1;
     --ink: #1E1D1B;
-    --ink-muted: #5A5750;
-    --rule: #C6BFB3;
+    --ink-muted: #615D55;
+    --rule: rgba(30, 29, 27, 0.14);
+    --rule-strong: rgba(30, 29, 27, 0.78);
     --accent: #8C2D19;
     --status-active: #2E5A44;
     --status-done: #6B655B;
@@ -21,80 +22,100 @@
   }
   [data-theme="dark"] {
     --paper: #1B1A18;
-    --paper-card: #24221F;
+    --paper-card: #23211E;
     --ink: #E2DDD3;
-    --ink-muted: #A39D93;
-    --rule: #3A3731;
+    --ink-muted: #9E988E;
+    --rule: rgba(226, 221, 211, 0.13);
+    --rule-strong: rgba(226, 221, 211, 0.75);
     --accent: #D47A5E;
     --status-active: #6BAF8D;
     --status-done: #9A948A;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
   body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
     font-family: Georgia, "Times New Roman", serif;
-    line-height: 1.62;
+    line-height: 1.66;
     -webkit-font-smoothing: antialiased;
     transition: background .2s, color .2s;
   }
   .shell {
-    max-width: 720px;
+    max-width: 680px;
     margin: 0 auto;
-    padding: 0 16px 88px;
+    padding: 0 20px calc(84px + env(safe-area-inset-bottom));
   }
-  /* Top utility bar */
+
+  /* Minimalist sticky top bar */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 20;
     background: var(--paper);
     border-bottom: 1px solid var(--rule);
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  }
+  .topbar-inner {
+    max-width: 680px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 16px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 13px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .topbar-group { display: flex; align-items: center; gap: 6px; }
+  .topbar-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .btn {
     background: transparent;
     color: var(--ink);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    padding: 5px 9px;
-    font-size: 12px;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    font-weight: 500;
     cursor: pointer;
     font-family: inherit;
+    white-space: nowrap;
   }
-  .btn:active { opacity: .65; }
-  select.btn { padding-right: 6px; }
+  .btn:hover { background: var(--paper-card); }
+  .btn:active { opacity: .6; }
+  .btn:disabled { opacity: .3; cursor: default; }
+  select.btn {
+    max-width: 155px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--paper-card);
+    padding: 5px 8px;
+  }
+  .offline-dot {
+    font-size: 11px;
+    color: var(--status-active);
+    font-weight: 600;
+    display: none;
+    white-space: nowrap;
+  }
 
   /* Masthead */
   .masthead {
     text-align: center;
-    padding: 20px 0 14px;
-    border-bottom: 3px double var(--ink);
-    margin-bottom: 18px;
+    padding: 24px 0 14px;
+    border-bottom: 2px solid var(--rule-strong);
+    margin-bottom: 22px;
   }
   .masthead h1 {
     margin: 0;
-    font-size: clamp(32px, 8vw, 48px);
-    letter-spacing: 0.04em;
+    font-size: clamp(34px, 9.5vw, 50px);
+    letter-spacing: 0.03em;
     font-weight: 700;
-    line-height: 1.05;
+    line-height: 1;
   }
   .masthead-meta {
-    margin-top: 8px;
-    padding-top: 6px;
+    margin-top: 12px;
+    padding-top: 8px;
     border-top: 1px solid var(--rule);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
     color: var(--ink-muted);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     display: flex;
     justify-content: space-between;
@@ -103,39 +124,41 @@
   /* Themenweiser (Heute im Blatt) */
   .toc-box {
     background: var(--paper-card);
-    border-top: 2px solid var(--ink);
+    border-top: 1.5px solid var(--rule-strong);
     border-bottom: 1px solid var(--rule);
-    padding: 14px 16px;
-    margin-bottom: 24px;
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    border-radius: 2px;
   }
   .toc-title {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--ink-muted);
     margin: 0 0 10px;
   }
   .toc-section {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--accent);
-    margin: 12px 0 4px;
+    margin: 14px 0 4px;
   }
   .toc-section:first-of-type { margin-top: 4px; }
   .toc-item {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
-    padding: 5px 0;
-    border-bottom: 1px dotted var(--rule);
+    gap: 14px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
     cursor: pointer;
     font-size: calc(15px * var(--font-scale));
+    line-height: 1.42;
   }
   .toc-item:last-child { border-bottom: none; }
   .toc-headline.underlined {
@@ -145,8 +168,8 @@
     font-weight: 600;
   }
   .toc-page {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11.5px;
     color: var(--ink-muted);
     white-space: nowrap;
   }
@@ -156,192 +179,202 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    border-top: 2px solid var(--ink);
+    border-top: 1.5px solid var(--rule-strong);
     border-bottom: 1px solid var(--rule);
-    padding: 6px 0;
-    margin: 8px 0 20px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 12px;
+    padding: 8px 0;
+    margin: 16px 0 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
   }
 
   /* Articles */
   .article {
-    padding-bottom: 22px;
-    margin-bottom: 24px;
+    padding-bottom: 26px;
+    margin-bottom: 28px;
     border-bottom: 1px solid var(--rule);
   }
-  .article:last-child { border-bottom: none; }
+  .article:last-child { border-bottom: none; margin-bottom: 10px; }
   .kicker {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
   .headline {
-    margin: 0 0 8px;
-    font-size: calc(24px * var(--font-scale));
-    line-height: 1.22;
+    margin: 0 0 10px;
+    font-size: calc(23px * var(--font-scale));
+    line-height: 1.24;
     font-weight: 700;
+    letter-spacing: -0.01em;
   }
-  .article.lead .headline { font-size: calc(29px * var(--font-scale)); }
+  .article.lead .headline { font-size: calc(27px * var(--font-scale)); }
   .subheadline {
-    margin: 0 0 12px;
-    font-size: calc(16px * var(--font-scale));
+    margin: 0 0 16px;
+    font-size: calc(15.5px * var(--font-scale));
     color: var(--ink-muted);
-    font-style: italic;
+    line-height: 1.5;
   }
   .body p {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
     font-size: calc(16.5px * var(--font-scale));
   }
   figure {
-    margin: 14px 0;
+    margin: 18px 0;
     cursor: zoom-in;
   }
   figure img {
     width: 100%;
     height: auto;
     display: block;
-    border: 1px solid var(--rule);
+    border-radius: 2px;
     background: var(--paper-card);
   }
   figcaption {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 12px;
     color: var(--ink-muted);
-    margin-top: 6px;
-    line-height: 1.4;
+    margin-top: 7px;
+    line-height: 1.45;
   }
   .sources {
-    margin-top: 10px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin-top: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 12px;
     color: var(--ink-muted);
   }
   .sources a {
     color: var(--ink);
     text-decoration: underline;
-    margin-right: 10px;
+    text-underline-offset: 2px;
+    margin-right: 12px;
   }
 
   /* Updates / Dossiers */
   .update-card {
-    padding: 14px 0;
+    padding: 18px 0;
     border-bottom: 1px solid var(--rule);
   }
+  .update-card:first-of-type { padding-top: 4px; }
+  .update-card:last-child { border-bottom: none; }
   .update-head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
   }
   .update-topic {
     font-size: calc(19px * var(--font-scale));
+    line-height: 1.3;
     font-weight: 700;
     margin: 0;
   }
   .status-pill {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 2px 7px;
+    padding: 3px 7px;
     border: 1px solid currentColor;
     border-radius: 3px;
+    white-space: nowrap;
+    margin-top: 2px;
   }
   .status-pill.active { color: var(--status-active); }
   .status-pill.concluded { color: var(--status-done); }
   .update-recap {
     font-size: calc(14px * var(--font-scale));
     color: var(--ink-muted);
-    margin: 0 0 8px;
+    margin: 0 0 10px;
   }
   .update-new {
     font-size: calc(16px * var(--font-scale));
     margin: 0;
   }
 
-  /* Bottom Page Bar */
+  /* Clean Bottom Page Bar */
   .pager {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     background: var(--paper);
     border-top: 1px solid var(--rule);
-    padding: 10px 16px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+  }
+  .pager-inner {
+    max-width: 680px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 720px;
-    margin: 0 auto;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 13px;
   }
+  #pageIndicator { font-size: 12.5px; color: var(--ink-muted); font-weight: 500; }
 
-  /* Lightbox for zoomed images */
+  /* Lightbox */
   .lightbox {
     position: fixed;
     inset: 0;
-    background: rgba(15, 14, 13, 0.94);
+    background: rgba(15, 14, 13, 0.95);
     z-index: 100;
     display: none;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 16px;
+    padding: 20px;
     overflow: auto;
   }
   .lightbox.open { display: flex; }
   .lightbox img {
     max-width: 100%;
-    max-height: 82vh;
+    max-height: 80vh;
     object-fit: contain;
-    transition: transform .2s;
+    transition: transform .2s ease;
   }
+  .lightbox img.zoomed { transform: scale(1.85); cursor: zoom-out; }
   .lightbox-cap {
     color: #E2DDD3;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 13px;
-    margin-top: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12.5px;
+    margin-top: 12px;
     text-align: center;
-    max-width: 640px;
+    max-width: 600px;
+    line-height: 1.45;
   }
-  .empty {
-    text-align: center;
-    padding: 60px 16px;
-    color: var(--ink-muted);
-  }
+  .empty { text-align: center; padding: 64px 16px; color: var(--ink-muted); }
 </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="topbar-group">
-      <button class="btn" id="yesterdayBtn" style="display:none;" title="Vorherige Ausgabe">‹ Gestern</button>
-      <select id="editionSelect" class="btn" aria-label="Ausgabe wählen"></select>
-      <span id="offlineBadge" style="font-size:11px;color:var(--status-active);display:none;">Offline ✓</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-group">
+        <button class="btn" id="yesterdayBtn" style="display:none;" title="Vorherige Ausgabe">‹ Gestern</button>
+        <select id="editionSelect" class="btn" aria-label="Ausgabe wählen"></select>
+        <span id="offlineBadge" class="offline-dot">Offline ✓</span>
+      </div>
+      <div class="topbar-group">
+        <button class="btn" id="fontDown" title="Schrift kleiner">A−</button>
+        <button class="btn" id="fontUp" title="Schrift größer">A+</button>
+        <button class="btn" id="themeToggle" title="Tag/Nacht">Nacht</button>
+      </div>
     </div>
-    <div class="topbar-group">
-      <button class="btn" id="fontDown" title="Schrift kleiner">A-</button>
-      <button class="btn" id="fontUp" title="Schrift größer">A+</button>
-      <button class="btn" id="themeToggle" title="Tag/Nacht">Nacht</button>
-    </div>
-  </div>
+  </header>
 
-  <main class="shell" id="app">
-    <div class="empty">Lade Ausgabe…</div>
-  </main>
+  <main class="shell" id="app"><div class="empty">Lade Ausgabe…</div></main>
 
   <nav class="pager" id="pager" style="display:none;">
-    <button class="btn" id="prevPage">‹ Zurück</button>
-    <span id="pageIndicator">Seite 1</span>
-    <button class="btn" id="nextPage">Weiter ›</button>
+    <div class="pager-inner">
+      <button class="btn" id="prevPage">‹ Zurück</button>
+      <span id="pageIndicator">Seite 1</span>
+      <button class="btn" id="nextPage">Weiter ›</button>
+    </div>
   </nav>
 
   <div class="lightbox" id="lightbox">
@@ -351,10 +384,7 @@
 
 <script>
 const state = {
-  index: null,
-  edition: null,
-  editionDate: null,
-  pageIdx: 0,
+  index: null, edition: null, editionDate: null, pageIdx: 0,
   fontScale: parseFloat(localStorage.getItem('mb_font') || '1'),
   theme: localStorage.getItem('mb_theme') || 'light'
 };
@@ -363,6 +393,8 @@ function applyPrefs() {
   document.documentElement.style.setProperty('--font-scale', state.fontScale);
   document.documentElement.dataset.theme = state.theme;
   document.getElementById('themeToggle').textContent = state.theme === 'dark' ? 'Papier' : 'Nacht';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#1B1A18' : '#EAE5DC');
 }
 
 function esc(s) {
@@ -387,7 +419,7 @@ async function init() {
   state.index = await fetchJsonCached('./editions/index.json', 'mb_index');
   const sel = document.getElementById('editionSelect');
   if (!state.index || !state.index.editions || !state.index.editions.length) {
-    document.getElementById('app').innerHTML = '<div class="empty"><h2>Morgenblatt</h2><p>Noch keine Ausgabe vorhanden. Die erste Ausgabe erscheint nach dem ersten Redaktionslauf.</p></div>';
+    document.getElementById('app').innerHTML = '<div class="empty"><h2>Morgenblatt</h2><p>Noch keine Ausgabe vorhanden.</p></div>';
     return;
   }
   sel.innerHTML = state.index.editions.map(e => `<option value="${esc(e.date)}">Nr. ${e.edition_number} · ${esc(e.date)}</option>`).join('');
@@ -408,7 +440,6 @@ async function loadEdition(date) {
     yBtn.style.display = 'none';
   }
   render();
-  // Alle Bilder der Ausgabe direkt im Hintergrund für Offline-Lesen zwischenspeichern
   const badge = document.getElementById('offlineBadge');
   badge.style.display = 'none';
   const imgTasks = [];
@@ -440,68 +471,36 @@ function renderArticle(a, isLead = false) {
     </figure>` : '';
   const body = (a.body || []).map(p => `<p>${esc(p)}</p>`).join('');
   const srcs = (a.sources && a.sources.length)
-    ? `<div class="sources">Quellen: ${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}</div>`
-    : '';
-  return `
-    <article class="article ${isLead ? 'lead' : ''}" id="art-${esc(a.id)}">
-      ${a.kicker ? `<div class="kicker">${esc(a.kicker)}</div>` : ''}
-      <h2 class="headline">${esc(a.headline)}</h2>
-      ${a.subheadline ? `<p class="subheadline">${esc(a.subheadline)}</p>` : ''}
-      ${fig}
-      <div class="body">${body}</div>
-      ${srcs}
-    </article>`;
+    ? `<div class="sources">Quellen: ${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('')}</div>` : '';
+  return `<article class="article ${isLead ? 'lead' : ''}" id="art-${esc(a.id)}">
+    ${a.kicker ? `<div class="kicker">${esc(a.kicker)}</div>` : ''}
+    <h2 class="headline">${esc(a.headline)}</h2>
+    ${a.subheadline ? `<p class="subheadline">${esc(a.subheadline)}</p>` : ''}
+    ${fig}<div class="body">${body}</div>${srcs}</article>`;
 }
 
 function renderFrontPage(ed) {
   const groups = {};
-  (ed.front_page?.toc || []).forEach(item => {
-    const k = item.section || 'THEMEN';
-    (groups[k] = groups[k] || []).push(item);
-  });
+  (ed.front_page?.toc || []).forEach(item => { const k = item.section || 'THEMEN'; (groups[k] = groups[k] || []).push(item); });
   const tocHtml = Object.entries(groups).map(([sec, list]) => `
     <div class="toc-section">${esc(sec)}</div>
-    ${list.map(it => `
-      <div class="toc-item" onclick="goToPageNumber(${it.page})">
-        <span class="toc-headline ${it.underlined ? 'underlined' : ''}">${esc(it.headline)}</span>
-        <span class="toc-page">S. ${it.page}</span>
-      </div>`).join('')}
+    ${list.map(it => `<div class="toc-item" onclick="goToPageNumber(${it.page})"><span class="toc-headline ${it.underlined ? 'underlined' : ''}">${esc(it.headline)}</span><span class="toc-page">S. ${it.page}</span></div>`).join('')}
   `).join('');
-
   let lead = null;
-  for (const pg of (ed.pages || [])) {
-    lead = (pg.articles || []).find(a => a.id === ed.front_page?.lead_story_id);
-    if (lead) break;
-  }
-
-  return `
-    <header class="masthead">
-      <h1>${esc(ed.title || 'Morgenblatt')}</h1>
-      <div class="masthead-meta">
-        <span>Ausgabe Nr. ${ed.edition_number || 1}</span>
-        <span>${esc(ed.date)} · 05:00 Uhr</span>
-      </div>
-    </header>
-    <section class="toc-box">
-      <div class="toc-title">Heute im Blatt</div>
-      ${tocHtml}
-    </section>
-    ${lead ? renderArticle(lead, true) : ''}
-  `;
+  for (const pg of (ed.pages || [])) { lead = (pg.articles || []).find(a => a.id === ed.front_page?.lead_story_id); if (lead) break; }
+  return `<header class="masthead"><h1>${esc(ed.title || 'Morgenblatt')}</h1>
+    <div class="masthead-meta"><span>Ausgabe Nr. ${ed.edition_number || 1}</span><span>${esc(ed.date)} · 05:00 Uhr</span></div></header>
+    <section class="toc-box"><div class="toc-title">Heute im Blatt</div>${tocHtml}</section>${lead ? renderArticle(lead, true) : ''}`;
 }
 
 function renderContentPage(pg) {
   const header = `<div class="section-banner"><span>${esc(pg.section_label || pg.section)}</span><span>Seite ${pg.page_number}</span></div>`;
   if (pg.section === 'updates') {
     const list = (pg.updates || []).map(u => `
-      <div class="update-card">
-        <div class="update-head">
-          <h3 class="update-topic">${esc(u.topic)}</h3>
-          <span class="status-pill ${u.status === 'concluded' ? 'concluded' : 'active'}">${u.status === 'concluded' ? 'Abgeschlossen' : 'Laufend'}</span>
-        </div>
-        ${u.recap ? `<p class="update-recap"><strong>Bisher:</strong> ${esc(u.recap)}</p>` : ''}
-        <p class="update-new"><strong>Neu:</strong> ${esc(u.whats_new)}</p>
-      </div>`).join('');
+      <div class="update-card"><div class="update-head"><h3 class="update-topic">${esc(u.topic)}</h3>
+      <span class="status-pill ${u.status === 'concluded' ? 'concluded' : 'active'}">${u.status === 'concluded' ? 'Abgeschlossen' : 'Laufend'}</span></div>
+      ${u.recap ? `<p class="update-recap"><strong>Bisher:</strong> ${esc(u.recap)}</p>` : ''}
+      <p class="update-new"><strong>Neu:</strong> ${esc(u.whats_new)}</p></div>`).join('');
     return header + list;
   }
   const leadId = state.edition?.front_page?.lead_story_id;
@@ -509,35 +508,30 @@ function renderContentPage(pg) {
 }
 
 function render() {
-  const ed = state.edition;
-  if (!ed) return;
+  const ed = state.edition; if (!ed) return;
   const totalPages = 1 + (ed.pages ? ed.pages.length : 0);
   state.pageIdx = Math.max(0, Math.min(state.pageIdx, totalPages - 1));
-  const app = document.getElementById('app');
-  app.innerHTML = state.pageIdx === 0 ? renderFrontPage(ed) : renderContentPage(ed.pages[state.pageIdx - 1]);
+  document.getElementById('app').innerHTML = state.pageIdx === 0 ? renderFrontPage(ed) : renderContentPage(ed.pages[state.pageIdx - 1]);
   window.scrollTo({ top: 0, behavior: 'instant' });
-
-  const pager = document.getElementById('pager');
-  pager.style.display = 'flex';
+  document.getElementById('pager').style.display = 'block';
   document.getElementById('pageIndicator').textContent = `Seite ${state.pageIdx + 1} / ${totalPages}`;
   document.getElementById('prevPage').disabled = state.pageIdx === 0;
   document.getElementById('nextPage').disabled = state.pageIdx >= totalPages - 1;
 }
 
-function goToPageNumber(num) {
-  state.pageIdx = Math.max(0, num - 1);
-  render();
-}
-
+function goToPageNumber(num) { state.pageIdx = Math.max(0, num - 1); render(); }
 function openLightbox(src, cap) {
-  const lb = document.getElementById('lightbox');
-  document.getElementById('lightboxImg').src = src;
+  const img = document.getElementById('lightboxImg');
+  img.classList.remove('zoomed');
+  img.src = src;
   document.getElementById('lightboxCap').textContent = cap;
-  lb.classList.add('open');
+  document.getElementById('lightbox').classList.add('open');
 }
-document.getElementById('lightbox').addEventListener('click', () => {
-  document.getElementById('lightbox').classList.remove('open');
+document.getElementById('lightboxImg').addEventListener('click', e => {
+  e.stopPropagation();
+  e.target.classList.toggle('zoomed');
 });
+document.getElementById('lightbox').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
 document.getElementById('prevPage').onclick = () => { state.pageIdx--; render(); };
 document.getElementById('nextPage').onclick = () => { state.pageIdx++; render(); };
 document.getElementById('editionSelect').onchange = e => loadEdition(e.target.value);
@@ -545,23 +539,15 @@ document.getElementById('fontUp').onclick = () => { state.fontScale = Math.min(1
 document.getElementById('fontDown').onclick = () => { state.fontScale = Math.max(0.8, +(state.fontScale - 0.1).toFixed(2)); localStorage.setItem('mb_font', state.fontScale); applyPrefs(); };
 document.getElementById('themeToggle').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('mb_theme', state.theme); applyPrefs(); };
 
-// Swipe navigation on mobile
 let touchX = null;
 document.addEventListener('touchstart', e => { if (e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
 document.addEventListener('touchend', e => {
   if (touchX === null) return;
-  const dx = e.changedTouches[0].clientX - touchX;
-  touchX = null;
-  if (Math.abs(dx) > 70) {
-    if (dx < 0) state.pageIdx++;
-    else state.pageIdx--;
-    render();
-  }
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if (Math.abs(dx) > 70) { if (dx < 0) state.pageIdx++; else state.pageIdx--; render(); }
 }, { passive: true });
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
 init();
 </script>
 </body>

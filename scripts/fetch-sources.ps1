@@ -36,35 +36,43 @@ function Extract-FirstImg([string]$Html) {
     return $null
 }
 
-# 1. Reddit über old.reddit.com JSON (inkl. Einzelbilder & Galerien)
+# 1. Reddit über old.reddit.com JSON (JavaScriptSerializer vermeidet PS5.1-Case-Bug)
+Add-Type -AssemblyName System.Web.Extensions
+$JsonSer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+$JsonSer.MaxJsonLength = 67108864
+
 foreach ($sub in $Config.sources.reddit) {
     try {
         $url = "https://old.reddit.com/r/$($sub.subreddit)/top.json?t=day&limit=$($sub.limit)&raw_json=1"
-        $res = Invoke-RestMethod -Uri $url -Headers $RedditHeaders -TimeoutSec 12
-        foreach ($child in $res.data.children) {
-            $p = $child.data
-            if ($p.stickied) { continue }
+        $raw = (Invoke-WebRequest -Uri $url -Headers $RedditHeaders -TimeoutSec 12 -UseBasicParsing).Content
+        $res = $JsonSer.DeserializeObject($raw)
+        foreach ($child in $res["data"]["children"]) {
+            $p = $child["data"]
+            if ($p["stickied"]) { continue }
             $img = $null
-            if ($p.url_overridden_by_dest -match "\.(jpg|jpeg|png|webp)(\?.*)?$") {
-                $img = $p.url_overridden_by_dest
-            } elseif ($p.preview -and $p.preview.images -and $p.preview.images.Count -gt 0) {
-                $img = $p.preview.images[0].source.url
-            } elseif ($p.media_metadata) {
-                $firstKey = ($p.media_metadata.PSObject.Properties | Select-Object -First 1).Name
-                if ($firstKey -and $p.media_metadata.$firstKey.s.u) {
-                    $img = $p.media_metadata.$firstKey.s.u
+            $dest = [string]$p["url_overridden_by_dest"]
+            if ($dest -match "\.(jpg|jpeg|png|webp)(\?.*)?$") {
+                $img = $dest
+            } elseif ($p.ContainsKey("preview") -and $p["preview"] -and $p["preview"]["images"] -and $p["preview"]["images"].Count -gt 0) {
+                $img = [string]$p["preview"]["images"][0]["source"]["url"]
+            } elseif ($p.ContainsKey("media_metadata") -and $p["media_metadata"]) {
+                foreach ($k in $p["media_metadata"].Keys) {
+                    if ($p["media_metadata"][$k]["s"] -and $p["media_metadata"][$k]["s"]["u"]) {
+                        $img = [string]$p["media_metadata"][$k]["s"]["u"]
+                        break
+                    }
                 }
             }
             [void]$Items.Add([ordered]@{
                 source    = "Reddit r/$($sub.subreddit)"
                 section   = $sub.section
-                title     = Clean-Text $p.title
-                summary   = Clean-Text $p.selftext
-                url       = "https://www.reddit.com$($p.permalink)"
-                link_url  = $p.url_overridden_by_dest
+                title     = Clean-Text ([string]$p["title"])
+                summary   = Clean-Text ([string]$p["selftext"])
+                url       = "https://www.reddit.com$($p['permalink'])"
+                link_url  = $dest
                 image_url = $img
-                score     = $p.score
-                comments  = $p.num_comments
+                score     = $p["score"]
+                comments  = $p["num_comments"]
             })
         }
         Start-Sleep -Milliseconds 350
