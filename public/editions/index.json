@@ -1,6 +1,11 @@
 {
-  "latest": "2026-12-08-2",
+  "latest": "2026-12-08-3",
   "editions": [
+    {
+      "edition_number": 3,
+      "date": "2026-12-08-3",
+      "headline": "Wahlkampf unter Aufsicht: KI braucht Regeln, bevor sie Stimmen beeinflusst"
+    },
     {
       "edition_number": 2,
       "date": "2026-12-08-2",

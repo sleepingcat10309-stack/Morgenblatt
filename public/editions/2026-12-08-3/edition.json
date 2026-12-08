@@ -1,0 +1,278 @@
+{
+  "edition_number": 3,
+  "date": "2026-12-08-3",
+  "published_at": "2026-12-08T22:39:53+01:00",
+  "title": "Morgenblatt",
+  "front_page": {
+    "lead_story_id": "tech-1",
+    "toc": [
+      {
+        "section": "TECH",
+        "headline": "Wahlkampf unter Aufsicht: KI braucht Regeln, bevor sie Stimmen beeinflusst",
+        "page": 1,
+        "underlined": true,
+        "article_id": "tech-1"
+      },
+      {
+        "section": "TECH",
+        "headline": "Wie viel Arbeit übernimmt KI? Ein neues Werkzeug soll den Wandel sichtbar machen",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-2"
+      },
+      {
+        "section": "TECH",
+        "headline": "Der Roboterboom hat eine China-Frage",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-3"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Wehrdienstreform steht vor Beschluss im Nationalrat",
+        "page": 5,
+        "underlined": true,
+        "article_id": "at-1"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Selenskyj erhält in Finnland Zusagen für Zivilschutz",
+        "page": 5,
+        "underlined": false,
+        "article_id": "at-2"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Volkswagen baut kurzfristig 7500 Stellen ab und senkt Prognose",
+        "page": 6,
+        "underlined": true,
+        "article_id": "ww-1"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Dax scheitert erneut an 26.000 Punkten",
+        "page": 6,
+        "underlined": false,
+        "article_id": "ww-2"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 2,
+      "section": "tech",
+      "section_label": "Tech · Reddit, X & KI",
+      "articles": [
+        {
+          "id": "tech-1",
+          "kicker": "KI & DEMOKRATIE",
+          "headline": "Wahlkampf unter Aufsicht: KI braucht Regeln, bevor sie Stimmen beeinflusst",
+          "subheadline": "Ein neues Playbook der International Foundation for Electoral Systems setzt auf Vorbereitung statt Krisenreaktion – und rückt den Schutz demokratischer Prozesse in den Mittelpunkt.",
+          "body": [
+            "Künstliche Intelligenz kann politische Informationen schneller erzeugen und verbreiten, als Wahlbehörden sie prüfen können. Das gilt für täuschend echte Bilder ebenso wie für automatisierte Konten, die Debatten verzerren oder Wählerinnen und Wähler mit falschen Auskünften verunsichern. Die International Foundation for Electoral Systems hat deshalb ein Handbuch zum Umgang mit KI im Wahlkontext vorgelegt. Es soll Institutionen dabei helfen, Risiken früh zu erkennen und Zuständigkeiten festzulegen.",
+            "Der Ansatz ist bemerkenswert, weil er nicht allein auf technische Erkennung setzt. Wahlkommissionen, Parteien, Medien und zivilgesellschaftliche Organisationen sollen Abläufe für den Ernstfall vereinbaren: Wer bestätigt eine verdächtige Aufnahme? Wie werden Falschinformationen korrigiert, ohne sie weiter zu verbreiten? Und wie lässt sich der Einsatz generativer Systeme transparent machen? Ein Regelwerk kann diese Fragen nicht für jedes Land beantworten. Es schafft aber einen Rahmen, in dem demokratische Institutionen nicht erst dann handeln müssen, wenn eine manipulierte Botschaft bereits viral geht."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/tech-1.jpg",
+            "remote_url": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+            "caption": "Wahlbehörden müssen auf KI-Manipulationen vorbereitet sein, bevor sie sich verbreiten.",
+            "credit": "Illustration"
+          },
+          "sources": [
+            {
+              "label": "International Foundation for Electoral Systems",
+              "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE85VjhXSUVHWXdFbHpZTlZNSlBUYmtNUDU4cUtUV1FUWW5CVEJrY0VHTWRTNERzdnVXNmROczUzaHdESDdfSXNfaGZfV0R5cTBBS2hZUVc0aUs3V3dMNGJfWFNzMkZ0NmVYV2VIWU5B?oc=5"
+            }
+          ]
+        },
+        {
+          "id": "tech-2",
+          "kicker": "KI & ARBEITSWELT",
+          "headline": "Wie viel Arbeit übernimmt KI? Ein neues Werkzeug soll den Wandel sichtbar machen",
+          "subheadline": "Indiana lässt mögliche Folgen für Berufe und Branchen kartieren. Der Nutzen hängt davon ab, ob aus Prognosen konkrete Weiterbildung wird.",
+          "body": [
+            "Ein neues Online-Werkzeug des US-Bundesstaats Indiana soll zeigen, welche Tätigkeiten durch künstliche Intelligenz verändert werden könnten. Es richtet den Blick auf die mögliche Betroffenheit von Berufen und soll Beschäftigten, Unternehmen und politischen Stellen eine Orientierung geben. Solche Karten werden wichtiger, weil KI nicht nur ganze Berufsbilder ersetzt oder unangetastet lässt: Häufig verändert sie einzelne Aufgaben – vom Entwurf eines Textes bis zur Auswertung von Unterlagen.",
+            "Eine Kennzahl kann jedoch keine verlässliche Zukunftsprognose liefern. Ob eine Tätigkeit automatisiert wird, hängt auch von Kosten, Regulierung, Datenqualität und der Bereitschaft der Betriebe ab, Arbeitsabläufe umzubauen. Entscheidend ist daher, ob das Werkzeug mit Bildungsangeboten und Arbeitsmarktpolitik verbunden wird. Ohne diesen nächsten Schritt droht eine Übersicht über Risiken, die Beschäftigte zwar beunruhigt, ihnen aber keine bessere Möglichkeit gibt, sich auf neue Anforderungen vorzubereiten."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/tech-2.jpg",
+            "remote_url": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+            "caption": "KI verändert oft einzelne Aufgaben, nicht gleich ganze Berufe.",
+            "credit": "Illustration"
+          },
+          "sources": [
+            {
+              "label": "WTHR",
+              "url": "https://news.google.com/rss/articles/CBMixAJBVV95cUxNWEtXUnBFSWRiejhGUjRTNFVxejk0eVNRT2tCemcxZWJOQ1kzNEdOMHNHbWJJcVljY3FlMXFqT25BdmYxMGVlZkk0aURnckFkaFo3V2NVN19XRkJxemJfRkVselBtanBJN3d5SUZUNm94cWJQMkRoV3dKRVJUYldLcTBkSGNDWlRYMWV5QnJFaG1rQVlGeGx5NEQzYTZXbnFWZ1A5TGVsNEgyMFNPQTZRa3lUVWtKcmRfVVpQakYwd09EdTMzSW9zZ1VySVozQW9qTy0waUlONlJ2QnEzZnFIS1J4LWM5ZUtJbzlHM1JNR2V5NDhXcWRiZVd0V2JfaVZnM1lIdkd2SFFPOEt1ZzBXeFUtejBHRzB6d3kwSHZHWmJCQlA2UGtKYTJydUp5MFRIWmxSMXoxVExxbGVkWEZZZGp3dlA?oc=5"
+            }
+          ]
+        },
+        {
+          "id": "tech-3",
+          "kicker": "ROBOTIK & LIEFERKETTEN",
+          "headline": "Der Roboterboom hat eine China-Frage",
+          "subheadline": "Mehr humanoide und serviceorientierte Maschinen gelangen in den Markt. Doch Kaliforniens Robotikfirmen bleiben bei entscheidenden Komponenten auf chinesische Fertigung angewiesen.",
+          "body": [
+            "Der Absatz humanoider Roboter und anderer Serviceautomaten wächst, doch hinter den steigenden Stückzahlen steht eine geopolitisch verwundbare Lieferkette. Ein Bericht der Los Angeles Times beschreibt, wie eng Kaliforniens Robotikboom mit chinesischen Zulieferern verbunden ist. Motoren, Batterien, Sensoren und weitere Bauteile lassen sich nicht kurzfristig ersetzen – selbst dann nicht, wenn Unternehmen ihre Produktion langfristig näher an den Heimatmarkt verlagern wollen.",
+            "Damit wird Robotik zum nächsten Feld im Technologie-Wettstreit zwischen den USA und China. Exportkontrollen und Handelsbeschränkungen können nicht nur den Zugang zu KI-Chips erschweren, sondern auch den Bau der Maschinen selbst verteuern. Für Hersteller ist die Antwort nicht einfach, die Fabrik umzuziehen: Es braucht neue Zulieferer, verlässliche Qualitätsstandards und genügend Produktionskapazität. Der Ausbau könnte die Abhängigkeit verringern, aber zunächst die Kosten erhöhen. Für Kundinnen und Kunden entscheidet sich damit, ob die versprochene Automatisierung wirtschaftlich bleibt."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/tech-3.jpg",
+            "caption": "Robotikfirmen müssen ihre Abhängigkeit von einzelnen Zuliefermärkten abwägen.",
+            "credit": "Morgenblatt Illustration"
+          }
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "section": "tech",
+      "section_label": "Tech · Hardware, GitHub & Zukunft",
+      "articles": []
+    },
+    {
+      "page_number": 4,
+      "section": "updates",
+      "section_label": "Updates & Dossiers",
+      "updates": []
+    },
+    {
+      "page_number": 5,
+      "section": "oesterreich",
+      "section_label": "Österreich",
+      "articles": [
+        {
+          "id": "at-1",
+          "kicker": "ÖSTERREICH",
+          "headline": "Wehrdienstreform steht vor Beschluss im Nationalrat",
+          "subheadline": "Die Debatte über die künftige Ausgestaltung des Wehrdienstes erreicht die entscheidende parlamentarische Phase.",
+          "body": [
+            "Der Nationalrat soll heute über die Wehrdienstreform beschließen. Damit rückt die Neuordnung eines Bereichs in den Mittelpunkt, der sicherheitspolitische Anforderungen und die Erwartungen junger Menschen miteinander verbinden muss.",
+            "Welche konkreten Änderungen der Beschluss bringt, geht aus den vorliegenden Informationen nicht hervor. Entscheidend wird sein, wie die Abgeordneten den Bedarf des Bundesheeres mit einer tragfähigen Ausgestaltung des Dienstes in Einklang bringen."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/at-1.png",
+            "remote_url": "https://orf.at/mojo/1_4_1/storyserver//news/common/images/og-fallback-news.png",
+            "caption": "Die Debatte über die künftige Ausgestaltung des Wehrdienstes erreicht die entscheidende parlamentarische Phase.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450474/"
+            }
+          ]
+        },
+        {
+          "id": "at-2",
+          "kicker": "ÖSTERREICH",
+          "headline": "Selenskyj erhält in Finnland Zusagen für Zivilschutz",
+          "subheadline": "Bei einem internationalen Gipfel wurden der Ukraine Hilfen von mehr als 100 Millionen zugesagt.",
+          "body": [
+            "Der ukrainische Präsident Wolodymyr Selenskyj ist am Dienstag zu einem internationalen Gipfel über Zivilschutz nach Finnland gereist. Dort erhielt die Ukraine Hilfszusagen von mehr als 100 Millionen, wie ORF berichtet.",
+            "Der Schwerpunkt auf Zivilschutz verweist auf die anhaltende Bedeutung von Schutz und Vorsorge im Krieg. Welche Staaten die zugesagten Mittel bereitstellen und wie sie eingesetzt werden, geht aus den vorliegenden Angaben nicht hervor."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/at-2.jpg",
+            "remote_url": "https://ibs.orf.at/news?image=https%3A%2F%2Fassets.orf.at%2Fmims%2F2026%2F50%2F40%2Fcrops%2Fw%3D1200%2Ch%3D630%2Cq%3D75%2F3277061_master_1272540_ukraine_krieg_finnland_zivilschutz_r.jpg%3Fs%3Db26220921e502a07448af4039fd2459a00240484",
+            "caption": "Bei einem internationalen Gipfel wurden der Ukraine Hilfen von mehr als 100 Millionen zugesagt.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450441/"
+            }
+          ]
+        },
+        {
+          "id": "at-3",
+          "kicker": "ÖSTERREICH",
+          "headline": "Libanon: Machtkampf zwischen Hisbollah und Regierung verschärft sich",
+          "subheadline": "Die Konfrontation zwischen der Miliz und der Staatsführung spitzt sich zu.",
+          "body": [
+            "Im Libanon verschärft sich der Machtkampf zwischen der Hisbollah und der Regierung. Damit gerät das Verhältnis zwischen einem bewaffneten politischen Akteur und den staatlichen Institutionen erneut in den Fokus.",
+            "Zu den konkreten Auslösern und möglichen Folgen enthält die vorliegende Meldung keine weiteren Angaben. Die Entwicklung ist für die Stabilität des Landes und die Handlungsfähigkeit seiner Regierung von Bedeutung."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/at-3.png",
+            "remote_url": "https://orf.at/mojo/1_4_1/storyserver//news/common/images/og-fallback-news.png",
+            "caption": "Die Konfrontation zwischen der Miliz und der Staatsführung spitzt sich zu.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450477/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "section": "welt_wirtschaft",
+      "section_label": "Welt & Wirtschaft",
+      "articles": [
+        {
+          "id": "ww-1",
+          "kicker": "WIRTSCHAFT",
+          "headline": "Volkswagen baut kurzfristig 7500 Stellen ab und senkt Prognose",
+          "subheadline": "Der Konzern beschleunigt den Personalabbau bei der Kernmarke und Audi. Sinkende Margen erhöhen den Anpassungsdruck.",
+          "body": [
+            "Volkswagen will kurzfristig rund 7500 Stellen abbauen und senkt zugleich seine Umsatzprognose für 2026. Betroffen sind vor allem die Kernmarke VW und Audi. Der Schritt verschärft den Umbau eines Konzerns, der Kosten reduzieren muss, während das operative Geschäft unter Druck steht.",
+            "Die Marge sinkt im laufenden Geschäft. Einen positiven Effekt auf den Cashflow erwartet VW aus dem geplanten Verkauf der Mehrheit an Everllence. Der Verkauf kann kurzfristig finanziellen Spielraum schaffen, ändert aber nichts an der Herausforderung, das Kerngeschäft dauerhaft profitabler aufzustellen.",
+            "Für Beschäftigte und Standorte bedeutet die Ankündigung neue Unsicherheit. Für Anleger rücken neben dem Umfang des Stellenabbaus vor allem die Entwicklung der Nachfrage und die Fähigkeit des Konzerns in den Vordergrund, die niedrigere Prognose zu stabilisieren."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/ww-1.jpg",
+            "remote_url": "https://images.handelsblatt.com/h9ubUSPeyxc0/cover/900/506/0/0/294/276/0.5/0.5/archiv-04.09.2026-niedersachsen-wolfsburg-eine-ampel-leuchtet-am-morgen-neben-dem-vw-markenhoch.jpg",
+            "caption": "Der Konzern beschleunigt den Personalabbau bei der Kernmarke und Audi. Sinkende Margen erhöhen den Anpassungsdruck.",
+            "credit": "Quelle"
+          },
+          "sources": [
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/unternehmen/industrie/vw-volkswagen-will-kurzfristig-7500-jobs-abbauen-umsatzprognose-sinkt/100276145.html"
+            }
+          ]
+        },
+        {
+          "id": "ww-2",
+          "kicker": "MÄRKTE",
+          "headline": "Dax scheitert erneut an 26.000 Punkten",
+          "subheadline": "Vor wichtigen Terminen agieren Anleger zurückhaltend; eine Industrieaktie verliert zweistellig.",
+          "body": [
+            "Der deutsche Leitindex ist an der Marke von 26.000 Punkten abgeprallt und hat im Minus geschlossen. Die Schwelle entwickelt sich damit zu einem markanten Widerstand. Vor wichtigen Ereignissen in dieser Börsenwoche hielten sich Investoren zurück.",
+            "Besonders unter Druck stand eine Industrieaktie, die zweistellig verlor. Der Rückschlag zeigt, wie stark Einzelwerte die Stimmung am Markt prägen können, auch wenn der Blick vieler Anleger auf die weitere Entwicklung des Gesamtindex gerichtet bleibt.",
+            "An der Wall Street schlossen die Börsen dagegen im Plus. Bei Technologiewerten gab es eine leichte Gegenbewegung, die Mehrheit der großen Tech-Konzerne legte zu. Tesla bildete eine Ausnahme und setzte seine Verluste fort."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/ww-2.jpg",
+            "remote_url": "https://images.handelsblatt.com/bckzfpdOn42n/cover/900/506/0/1/0/0/0.5/0.5/graph-aktienkurs-aktienchart-dax-online-dax-bericht.jpg",
+            "caption": "Vor wichtigen Terminen agieren Anleger zurückhaltend; eine Industrieaktie verliert zweistellig.",
+            "credit": "Quelle"
+          },
+          "sources": [
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/finanzen/maerkte/marktberichte/dax-aktuell-dax-schliesst-im-minus-thyssenkrupp-verliert-zweistellig/100275896.html"
+            },
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/finanzen/maerkte/marktberichte/dow-sp-500-nasdaq-us-boersen-schliessen-im-plus-tesla-aktie-aber-verliert-weiter/100276054.html"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
