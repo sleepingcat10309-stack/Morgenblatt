@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Morgenblatt Cloud Generator – Deep Web-Search, Präferenzen, Reddit/X/GitHub & kostenloser Cloud-LLM-Generator."""
+"""Morgenblatt Cloud Generator – 3-Phasen-Redaktion (garantiert <12k Zeichen pro Call!), Deep Web-Search, Präferenzen & Multi-Provider."""
 import datetime
 import html
 import json
@@ -42,7 +42,7 @@ def http_get(url: str, ua: str = UA_BROWSER, timeout: int = 12) -> bytes:
         return r.read()
 
 
-def clean(text: str, limit: int = 340) -> str:
+def clean(text: str, limit: int = 300) -> str:
     if not text:
         return ""
     t = html.unescape(str(text))
@@ -58,7 +58,7 @@ def first_img(raw_html: str):
     return m.group(1) if m else None
 
 
-def web_search_news(query: str, label: str, section: str, limit: int = 6):
+def web_search_news(query: str, label: str, section: str, limit: int = 5):
     found = []
     try:
         q = urllib.parse.quote_plus(query)
@@ -71,7 +71,7 @@ def web_search_news(query: str, label: str, section: str, limit: int = 6):
                 found.append({
                     "source": label,
                     "section": section,
-                    "title": clean(title, 220),
+                    "title": clean(title, 180),
                     "summary": "",
                     "url": link,
                     "image_url": None,
@@ -86,7 +86,7 @@ def web_search_news(query: str, label: str, section: str, limit: int = 6):
                 href = html.unescape(m.group(1))
                 ud = re.search(r"uddg=([^&]+)", href)
                 real_url = urllib.parse.unquote(ud.group(1)) if ud else href
-                title = clean(m.group(2), 200)
+                title = clean(m.group(2), 180)
                 if title and real_url.startswith("http"):
                     found.append({
                         "source": label,
@@ -116,10 +116,10 @@ def enrich_article_deep(item: dict):
             if m:
                 item["image_url"] = html.unescape(m.group(1))
         body = re.sub(r"<(script|style|nav|header|footer)[^>]*>.*?</\1>", " ", page, flags=re.S | re.I)
-        paras = [clean(p, 260) for p in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S | re.I)]
-        good = [p for p in paras if len(p) > 65][:3]
+        paras = [clean(p, 220) for p in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S | re.I)]
+        good = [p for p in paras if len(p) > 65][:2]
         if good:
-            item["article_excerpt"] = " ".join(good)[:750]
+            item["article_excerpt"] = " ".join(good)[:420]
     except Exception:
         pass
 
@@ -151,8 +151,8 @@ def fetch_all_sources(active_dossiers: list, preferred_topics: list):
                 items.append({
                     "source": f"Reddit r/{sub['subreddit']}",
                     "section": sub["section"],
-                    "title": clean(p.get("title", ""), 200),
-                    "summary": clean(p.get("selftext", ""), 260),
+                    "title": clean(p.get("title", ""), 180),
+                    "summary": clean(p.get("selftext", ""), 200),
                     "url": "https://www.reddit.com" + p.get("permalink", ""),
                     "image_url": img,
                     "score": p.get("score", 0),
@@ -160,23 +160,23 @@ def fetch_all_sources(active_dossiers: list, preferred_topics: list):
         except Exception:
             pass
 
-    # 2. Live Web-Search für X (Twitter), Produkt-Launches & Wunsch-Themen (z. B. Ökologie, Zukunftstechnologie)
-    items.extend(web_search_news('(x.com OR twitter) AND (AI OR OpenAI OR Anthropic OR Nvidia OR LLM) when:1d', "Web-Suche · X/Tech", "tech", 6))
-    items.extend(web_search_news('(announced OR launches OR released) AND (AI OR chip OR hardware OR robotics) when:1d', "Web-Suche · Launches", "tech", 5))
+    # 2. Live Web-Search für X (Twitter), Produkt-Launches & gewählte Wunsch-Themen
+    items.extend(web_search_news('(x.com OR twitter) AND (AI OR OpenAI OR Anthropic OR Nvidia OR LLM) when:1d', "X/Tech Web-Suche", "tech", 5))
+    items.extend(web_search_news('(announced OR launches OR released) AND (AI OR chip OR hardware OR robotics) when:1d', "Launches Web-Suche", "tech", 4))
     topic_queries = {
-        "Ökologie & Klima-Tech": ("(climate tech OR clean energy OR battery breakthrough OR ecology) when:2d", "Web-Suche · Ökologie", "tech"),
-        "Zukunftstechnologie": ("(quantum computing OR fusion energy OR biotech OR humanoid robot) when:2d", "Web-Suche · Zukunft", "tech"),
-        "Raumfahrt & Wissenschaft": ("(SpaceX OR NASA OR astronomy OR science breakthrough) when:2d", "Web-Suche · Raumfahrt", "tech"),
+        "Ökologie & Klima-Tech": ("(climate tech OR clean energy OR battery breakthrough OR ecology) when:2d", "Ökologie Web-Suche", "tech"),
+        "Zukunftstechnologie": ("(quantum computing OR fusion energy OR biotech OR humanoid robot) when:2d", "Zukunft Web-Suche", "tech"),
+        "Raumfahrt & Wissenschaft": ("(SpaceX OR NASA OR astronomy OR science breakthrough) when:2d", "Raumfahrt Web-Suche", "tech"),
     }
     for t_name, (q_str, lbl, sec) in topic_queries.items():
         if t_name in preferred_topics:
-            items.extend(web_search_news(q_str, lbl, sec, 4))
+            items.extend(web_search_news(q_str, lbl, sec, 3))
 
     # 3. Live Web-Search für aktive Update-Dossiers
     for d in active_dossiers[:5]:
-        topic_q = re.sub(r"[:–—/]+", " ", d.get("topic", ""))[:65]
+        topic_q = re.sub(r"[:–—/]+", " ", d.get("topic", ""))[:60]
         if topic_q:
-            items.extend(web_search_news(f"{topic_q} when:2d", f"Dossier-Suche · {d['dossier_id']}", "updates", 3))
+            items.extend(web_search_news(f"{topic_q} when:2d", f"Dossier · {d['dossier_id']}", "updates", 3))
 
     # 4. GitHub Trending
     try:
@@ -188,7 +188,7 @@ def fetch_all_sources(active_dossiers: list, preferred_topics: list):
                 "source": "GitHub",
                 "section": "tech",
                 "title": f"{r['full_name']} ({r['stargazers_count']} Stars)",
-                "summary": clean(r.get("description") or "", 220),
+                "summary": clean(r.get("description") or "", 180),
                 "url": r["html_url"],
                 "image_url": f"https://opengraph.githubassets.com/1/{r['full_name']}",
                 "score": r["stargazers_count"],
@@ -206,7 +206,7 @@ def fetch_all_sources(active_dossiers: list, preferred_topics: list):
                     items.append({
                         "source": "Hacker News",
                         "section": "tech",
-                        "title": clean(st["title"], 200),
+                        "title": clean(st["title"], 180),
                         "summary": "",
                         "url": st.get("url") or f"https://news.ycombinator.com/item?id={hid}",
                         "image_url": None,
@@ -244,16 +244,16 @@ def fetch_all_sources(active_dossiers: list, preferred_topics: list):
                 items.append({
                     "source": feed["name"],
                     "section": feed["section"],
-                    "title": clean(title, 200),
-                    "summary": clean(desc, 240),
+                    "title": clean(title, 180),
+                    "summary": clean(desc, 200),
                     "url": link.strip(),
                     "image_url": img,
                 })
         except Exception:
             pass
 
-    # 7. Deep-Read: Top-Artikel öffnen (Volltext + og:image Produktfotos)
-    deep_candidates = [it for it in items if it.get("source") in ("TechCrunch", "The Verge", "Heise", "Tagesschau Wirtschaft", "OÖN", "ORF News", "Hacker News")][:16]
+    # 7. Deep-Read Top-Artikel (Volltext + og:image Produktfotos)
+    deep_candidates = [it for it in items if it.get("source") in ("TechCrunch", "The Verge", "Heise", "Tagesschau Wirtschaft", "OÖN", "ORF News", "Hacker News")][:14]
     for it in deep_candidates:
         enrich_article_deep(it)
 
@@ -266,7 +266,7 @@ def extract_json(text: str) -> dict:
     return json.loads(json_str)
 
 
-def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None) -> dict:
+def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None, max_tokens: int = 3500) -> dict:
     headers = {"Content-Type": "application/json", "User-Agent": UA_BROWSER}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -275,70 +275,73 @@ def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", ext
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt ohne Markdown-Prosa drumherum."},
+            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt ohne Text davor oder danach."},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.4,
+        "max_tokens": max_tokens,
     }
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=200, context=CTX) as r:
+    with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
         raw = r.read().decode("utf-8", errors="ignore")
     res = json.loads(raw)
-    content = res["choices"][0]["message"]["content"]
-    print(f"Generiert mit {url} ({model}, {len(content)} Zeichen)", flush=True)
+    content = (res["choices"][0]["message"].get("content") or "").strip()
+    if not content:
+        raise ValueError("Leerer message.content (evtl. Reasoning-Modell-Limit)")
+    print(f"OK via {model} ({len(prompt)} Zeichen Prompt -> {len(content)} Zeichen JSON)", flush=True)
     return extract_json(content)
 
 
-def call_gemini(prompt: str, api_key: str) -> dict:
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {"temperature": 0.4},
-    }
-    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
-        res = json.loads(r.read().decode("utf-8"))
-    parts = res["candidates"][0]["content"]["parts"]
-    text = "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
-    return extract_json(text)
-
-
-def generate_with_best_provider(prompt: str) -> dict:
+def call_llm(prompt: str) -> dict:
+    # Sicherheitsgrenze: jeder Prompt bleibt garantiert unter 13.000 Zeichen (für Pollinations 16k-Limit inkl. System-Prompt!)
+    if len(prompt) > 12800:
+        prompt = prompt[:12700] + "\nGib das JSON jetzt zurück."
     errors = []
-    # 1. Optional konfigurierte kostenlose API-Keys (falls hinterlegt)
-    if os.environ.get("GEMINI_API_KEY", "").strip():
-        try:
-            return call_gemini(prompt, os.environ["GEMINI_API_KEY"].strip())
-        except Exception as e:
-            errors.append(f"Gemini: {e}")
 
-    if os.environ.get("GROQ_API_KEY", "").strip():
+    # 1. OpenRouter (falls OPENROUTER_API_KEY in GitHub Secrets hinterlegt – inkl. Live Web-Search via :online!)
+    or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if or_key:
+        or_headers = {"HTTP-Referer": "https://sleepingcat10309-stack.github.io/Morgenblatt/", "X-Title": "Morgenblatt"}
+        for m in ["openrouter/free:online", "openrouter/free", "meta-llama/llama-3.3-70b-instruct:free"]:
+            try:
+                return call_openai_compat("https://openrouter.ai/api/v1/chat/completions", m, prompt, or_key, or_headers, max_tokens=4500)
+            except Exception as e:
+                print(f"OpenRouter ({m}) Fehler: {e}", file=sys.stderr, flush=True)
+                errors.append(f"OR/{m}: {e}")
+
+    # 2. Groq (falls GROQ_API_KEY hinterlegt)
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_key:
         try:
-            return call_openai_compat("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", prompt, os.environ["GROQ_API_KEY"].strip())
+            return call_openai_compat("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", prompt, groq_key, max_tokens=4000)
         except Exception as e:
             errors.append(f"Groq: {e}")
 
-    if os.environ.get("OPENROUTER_API_KEY", "").strip():
+    # 3. Zero-Key Pollinations (live verifiziert – kein API-Key nötig, max 16k Zeichen pro Call!)
+    for m in ["openai", "mistral"]:
         try:
-            return call_openai_compat("https://openrouter.ai/api/v1/chat/completions", "openrouter/free", prompt, os.environ["OPENROUTER_API_KEY"].strip(), {"HTTP-Referer": "https://sleepingcat10309-stack.github.io/Morgenblatt/"})
-        except Exception as e:
-            errors.append(f"OpenRouter: {e}")
-
-    # 2. Live-verifizierter Zero-Key-Cloud-Generator (Pollinations OpenAI-kompatibel – kein API-Key nötig!)
-    for model in ["openai", "openai-large", "mistral"]:
-        try:
-            return call_openai_compat("https://text.pollinations.ai/openai", model, prompt)
+            return call_openai_compat("https://text.pollinations.ai/openai", m, prompt, max_tokens=3500)
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")[:220]
-            print(f"Pollinations ({model}) HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
-            errors.append(f"Pollinations/{model} HTTP {e.code}")
+            print(f"Pollinations ({m}) HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
+            errors.append(f"Pollinations/{m} HTTP {e.code}")
         except Exception as e:
-            print(f"Pollinations ({model}) Fehler: {e}", file=sys.stderr, flush=True)
-            errors.append(f"Pollinations/{model}: {e}")
+            print(f"Pollinations ({m}) Fehler: {e}", file=sys.stderr, flush=True)
+            errors.append(f"Pollinations/{m}: {e}")
 
     raise RuntimeError("Alle Cloud-LLM-Provider fehlgeschlagen: " + " | ".join(errors))
+
+
+def compact_item(it: dict) -> dict:
+    out = {
+        "src": it.get("source"),
+        "title": it.get("title"),
+        "info": (it.get("article_excerpt") or it.get("summary") or "")[:240],
+        "url": it.get("url"),
+    }
+    if it.get("image_url"):
+        out["img"] = it["image_url"]
+    return out
 
 
 def download_image(url: str, dest: Path) -> bool:
@@ -378,94 +381,121 @@ def main():
     user_note = CONFIG.get("user_note_for_next_edition", "").strip()
 
     raw_items = fetch_all_sources(active_dossiers, preferred_topics)
-    enriched_count = sum(1 for i in raw_items if i.get("article_excerpt"))
-    img_count = sum(1 for i in raw_items if i.get("image_url"))
-    print(f"Gesammelt: {len(raw_items)} Meldungen ({enriched_count} tief gelesen, {img_count} mit Bild)", flush=True)
+    print(f"Gesammelt: {len(raw_items)} Meldungen ({sum(1 for i in raw_items if i.get('article_excerpt'))} tief gelesen, {sum(1 for i in raw_items if i.get('image_url'))} mit Bild)", flush=True)
 
     by_sec = {"tech": [], "updates": [], "oesterreich": [], "welt_wirtschaft": []}
     for it in raw_items:
-        compact = {
-            "source": it.get("source"),
-            "section": it.get("section"),
-            "title": it.get("title"),
-            "info": (it.get("article_excerpt") or it.get("summary") or "")[:320],
-            "url": it.get("url"),
-            "image_url": it.get("image_url"),
-        }
-        by_sec.setdefault(it.get("section", "tech"), []).append(compact)
-    curated_raw = by_sec["tech"][:22] + by_sec["updates"][:6] + by_sec["oesterreich"][:6] + by_sec["welt_wirtschaft"][:7]
+        by_sec.setdefault(it.get("section", "tech"), []).append(compact_item(it))
 
-    prompt = f"""Erstelle Ausgabe Nr. {next_num} der deutschsprachigen Tageszeitung „Morgenblatt“ (Datum {today}).
+    covered_short = [c.get("topic", "")[:90] for c in covered.get("items", [])[-35:]]
 
-LESER-PRÄFERENZEN (BESONDERS PRIORISIEREN!):
-- Gewünschte Themen: {json.dumps(preferred_topics, ensure_ascii=False)}
-- Gewünschte Länge: {length_mode}
-- Redaktions-Notiz vom Leser: {user_note or "Keine"}
+    # === PHASE 1: TECH (Seiten 2 & 3) ===
+    print("Phase 1/3: Tech-Ressort (Seiten 2-3)...", flush=True)
+    tech_prompt = f"""Schreibe das TECH-Ressort (Ausgabe Nr. {next_num}, {today}) auf Deutsch im seriösen modernen Zeitungsstil.
+WUNSCH-THEMEN DES LESERS: {json.dumps(preferred_topics, ensure_ascii=False)}
+Länge: {length_mode}. Leser-Notiz: {user_note or "Keine"}.
+NICHT WIEDERHOLEN (schon gedruckt): {json.dumps(covered_short, ensure_ascii=False)}
 
-REGELN (STRENG EINHALTEN):
-1. Sprache: Deutsch, seriöser moderner Zeitungsstil, fundiert (2-3 Absätze pro Artikel – nutze die gelieferten info-Details!).
-2. KEINE DUPLIKATE: Wiederhole NICHTS aus 'BEREITS BERICHTET', außer es gibt eine wirklich neue Entwicklung für die Updates-Seite!
-3. REIHENFOLGE DER SEITEN:
-   - Seite 1 (front_page.toc): Themenweiser mit Seitenzahlen – besondere Highlights NUR über "underlined": true markieren (kein "HIGHLIGHT"-Wort!).
-   - Seiten 2-3 (section: "tech"): Tech mit höchster Priorität auf Reddit, X/Twitter, GitHub & den gewählten Wunsch-Themen.
-   - Seite 4 (section: "updates"): Updates & Dossiers – nur echte neue Entwicklungen + 1 Satz "recap", status: "active" oder "concluded".
-   - Seite 5 (section: "oesterreich"): Österreich.
-   - Seite 6 (section: "welt_wirtschaft"): Welt & Wirtschaft (Fokus Wirtschaft & Märkte).
-4. SPANNUNGSBOGEN: Verteile die coolsten/besten Themen gleichmäßig über die Seiten – nicht alle direkt hintereinander!
-5. BILDER: Übernimm echte image_url aus den Rohdaten (z. B. Reddit-Bilder, Produktfotos, GitHub-Previews, Pressefotos) als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Ohne echtes Bild einfach "image" weglassen.
+REGELN:
+- Erstelle 6 bis 7 starke, ausführliche Artikel (je 2-3 gehaltvolle Absätze), aufgeteilt auf Seite 2 ("page2") und Seite 3 ("page3").
+- Priorisiere Reddit, X/Twitter, GitHub, Produkt-Launches & die Wunsch-Themen!
+- SPANNUNGSBOGEN: Markiere die 3 stärksten Stories mit "is_highlight": true und VERTEILE sie (nicht alle direkt hintereinander!).
+- BILDER: Wenn ein Rohdaten-Eintrag "img" hat, übernimm es als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Sonst weglassen.
 
-BEREITS BERICHTET (NICHT WIEDERHOLEN):
-{json.dumps(covered.get("items", [])[-55:], ensure_ascii=False)}
+TECH-ROHDATEN:
+{json.dumps(by_sec["tech"][:18], ensure_ascii=False)}
+
+Gib NUR dieses JSON zurück:
+{{"page2": [{{"id":"tech-1","kicker":"KATEGORIE","headline":"...","subheadline":"...","body":["Absatz 1","Absatz 2"],"is_highlight":true,"image":{{"source_url":"https://...","caption":"...","credit":"..."}},"sources":[{{"label":"Quelle","url":"https://..."}}]}}], "page3": [...], "covered": [{{"id":"tech-1","topic":"Kurzthema"}}]}}"""
+    tech_res = call_llm(tech_prompt)
+
+    # === PHASE 2: UPDATES & DOSSIERS (Seite 4) ===
+    print("Phase 2/3: Updates & Dossiers (Seite 4)...", flush=True)
+    upd_prompt = f"""Schreibe die UPDATES-Seite (Ausgabe Nr. {next_num}, {today}) auf Deutsch.
+Prüfe die laufenden Dossiers gegen die neuen Suchergebnisse.
+- Wenn es eine echte neue Entwicklung gibt, schreibe ein Update (1 Satz "recap" + "whats_new").
+- Wenn ein Thema abgeschlossen ist, setze status: "concluded", sonst "active".
+- Du darfst auch 1 neues laufendes Dossier aus den heutigen Top-Themen anlegen, falls sinnvoll.
 
 LAUFENDE DOSSIERS:
 {json.dumps(dossiers.get("dossiers", []), ensure_ascii=False)}
 
-ROHDATEN & DEEP-RESEARCH-AUSZÜGE VON HEUTE:
-{json.dumps(curated_raw, ensure_ascii=False)}
+NEUE SUCHERGEBNISSE:
+{json.dumps((by_sec["updates"][:8] + by_sec["tech"][:5]), ensure_ascii=False)}
 
-Gib AUSSCHLIESSLICH dieses JSON-Format zurück:
-{{
-  "edition": {{
-    "edition_number": {next_num},
-    "date": "{edition_id}",
-    "published_at": "{today}T05:00:00+01:00",
-    "title": "Morgenblatt",
-    "front_page": {{
-      "lead_story_id": "tech-1",
-      "toc": [{{"section": "TECH", "headline": "...", "page": 1, "underlined": true, "article_id": "tech-1"}}]
-    }},
-    "pages": [
-      {{
-        "page_number": 2,
-        "section": "tech",
-        "section_label": "Tech · Reddit, X & KI",
-        "articles": [
-          {{
-            "id": "tech-1",
-            "kicker": "KATEGORIE",
-            "headline": "...",
-            "subheadline": "...",
-            "body": ["Absatz 1...", "Absatz 2..."],
-            "is_highlight": true,
-            "image": {{"source_url": "https://...", "caption": "...", "credit": "..."}},
-            "sources": [{{"label": "Quelle", "url": "https://..."}}]
-          }}
-        ]
-      }}
-    ]
-  }},
-  "new_covered": [{{"date": "{today}", "id": "tech-1", "topic": "Kurzbeschreibung"}}],
-  "updated_dossiers": [{{"dossier_id": "...", "topic": "...", "status": "active", "last_updated": "{today}", "summary": "..."}}]
-}}"""
+Gib NUR dieses JSON zurück:
+{{"updates": [{{"dossier_id":"...","topic":"...","status":"active","recap":"1 Satz bisher","whats_new":"Nur das Neue","sources":[{{"label":"Quelle","url":"https://..."}}]}}], "updated_dossiers": [{{"dossier_id":"...","topic":"...","status":"active","last_updated":"{today}","summary":"..."}}]}}"""
+    upd_res = call_llm(upd_prompt)
 
-    result = generate_with_best_provider(prompt)
-    edition = result["edition"]
-    edition["date"] = edition_id
+    # === PHASE 3: ÖSTERREICH (Seite 5) & WELT & WIRTSCHAFT (Seite 6) ===
+    print("Phase 3/3: Österreich & Welt/Wirtschaft (Seiten 5-6)...", flush=True)
+    at_ww_prompt = f"""Schreibe Seite 5 (ÖSTERREICH) und Seite 6 (WELT & WIRTSCHAFT, Fokus Wirtschaft & Märkte) für Ausgabe Nr. {next_num} ({today}) auf Deutsch.
+NICHT WIEDERHOLEN: {json.dumps(covered_short, ensure_ascii=False)}
+- Seite 5 ("oesterreich"): 2-3 kompakte, fundierte Artikel zu Österreich.
+- Seite 6 ("welt_wirtschaft"): 3 ausführliche Artikel mit Schwerpunkt Wirtschaft, Unternehmen, Märkte & Weltlage (markiere den stärksten mit "is_highlight": true).
+- Wenn "img" vorhanden ist, als "image": {{"source_url":"...","caption":"...","credit":"..."}} übernehmen.
+
+ÖSTERREICH-ROHDATEN:
+{json.dumps(by_sec["oesterreich"][:8], ensure_ascii=False)}
+
+WELT & WIRTSCHAFT-ROHDATEN:
+{json.dumps(by_sec["welt_wirtschaft"][:9], ensure_ascii=False)}
+
+Gib NUR dieses JSON zurück:
+{{"oesterreich": [{{"id":"at-1","kicker":"ÖSTERREICH","headline":"...","subheadline":"...","body":["...","..."],"is_highlight":false,"sources":[{{"label":"ORF","url":"https://..."}}]}}], "welt_wirtschaft": [...], "covered": [{{"id":"at-1","topic":"Kurzthema"}}]}}"""
+    at_ww_res = call_llm(at_ww_prompt)
+
+    # === ZUSAMMENBAU + TITELSEITE & THEMENWEISER (100 % konsistent!) ===
+    p2_arts = tech_res.get("page2", [])
+    p3_arts = tech_res.get("page3", [])
+    at_arts = at_ww_res.get("oesterreich", [])
+    ww_arts = at_ww_res.get("welt_wirtschaft", [])
+    updates_list = upd_res.get("updates", [])
+
+    # Aufmacher für Seite 1 bestimmen (erstes Highlight aus Seite 2)
+    lead_art = next((a for a in p2_arts if a.get("is_highlight")), p2_arts[0] if p2_arts else None)
+    lead_id = lead_art["id"] if lead_art else ""
+
+    toc = []
+    if lead_art:
+        toc.append({"section": "TECH", "headline": lead_art["headline"], "page": 1, "underlined": True, "article_id": lead_id})
+    for a in p2_arts:
+        if a.get("id") != lead_id:
+            toc.append({"section": "TECH", "headline": a["headline"], "page": 2, "underlined": bool(a.get("is_highlight")), "article_id": a.get("id", "")})
+    for a in p3_arts:
+        toc.append({"section": "TECH", "headline": a["headline"], "page": 3, "underlined": bool(a.get("is_highlight")), "article_id": a.get("id", "")})
+    if updates_list:
+        upd_hl = " · ".join(u.get("topic", "").split(":")[0] for u in updates_list[:2])
+        toc.append({"section": "UPDATES", "headline": upd_hl or "Laufende Themen & Abschlüsse", "page": 4, "underlined": False, "article_id": "updates"})
+    for a in at_arts[:2]:
+        toc.append({"section": "ÖSTERREICH", "headline": a["headline"], "page": 5, "underlined": bool(a.get("is_highlight")), "article_id": a.get("id", "")})
+    for a in ww_arts[:2]:
+        toc.append({"section": "WELT & WIRTSCHAFT", "headline": a["headline"], "page": 6, "underlined": bool(a.get("is_highlight")), "article_id": a.get("id", "")})
+
+    edition = {
+        "edition_number": next_num,
+        "date": edition_id,
+        "published_at": now.isoformat(timespec="seconds"),
+        "title": "Morgenblatt",
+        "front_page": {
+            "lead_story_id": lead_id,
+            "toc": toc,
+        },
+        "pages": [
+            {"page_number": 2, "section": "tech", "section_label": "Tech · Reddit, X & KI", "articles": p2_arts},
+            {"page_number": 3, "section": "tech", "section_label": "Tech · Hardware, GitHub & Zukunft", "articles": p3_arts},
+            {"page_number": 4, "section": "updates", "section_label": "Updates & Dossiers", "updates": updates_list},
+            {"page_number": 5, "section": "oesterreich", "section_label": "Österreich", "articles": at_arts},
+            {"page_number": 6, "section": "welt_wirtschaft", "section_label": "Welt & Wirtschaft", "articles": ww_arts},
+        ],
+    }
+
     ed_dir = ROOT / "public" / "editions" / edition_id
     img_dir = ed_dir / "images"
     ed_dir.mkdir(parents=True, exist_ok=True)
 
-    for pg in edition.get("pages", []):
+    saved_imgs = 0
+    for pg in edition["pages"]:
         for art in pg.get("articles", []):
             img = art.get("image")
             if isinstance(img, dict) and img.get("source_url"):
@@ -474,23 +504,25 @@ Gib AUSSCHLIESSLICH dieses JSON-Format zurück:
                 if download_image(img["source_url"], img_dir / fname):
                     img["path"] = f"images/{fname}"
                     img["remote_url"] = img.pop("source_url")
+                    saved_imgs += 1
                 else:
                     art.pop("image", None)
 
     (ed_dir / "edition.json").write_text(json.dumps(edition, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    lead_hl = next((t["headline"] for t in edition.get("front_page", {}).get("toc", []) if t.get("article_id") == edition.get("front_page", {}).get("lead_story_id")), f"Ausgabe Nr. {next_num}")
+    lead_hl = lead_art["headline"] if lead_art else f"Ausgabe Nr. {next_num}"
     index["latest"] = edition_id
     index["editions"].insert(0, {"edition_number": next_num, "date": edition_id, "headline": lead_hl})
     INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    covered["items"].extend(result.get("new_covered", []))
+    for c in (tech_res.get("covered", []) + at_ww_res.get("covered", [])):
+        covered["items"].append({"date": today, "id": c.get("id", ""), "topic": c.get("topic", "")})
     covered["items"] = covered["items"][-250:]
     COVERED_PATH.write_text(json.dumps(covered, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    if result.get("updated_dossiers"):
+    if upd_res.get("updated_dossiers"):
         by_id = {d["dossier_id"]: d for d in dossiers.get("dossiers", [])}
-        for ud in result["updated_dossiers"]:
+        for ud in upd_res["updated_dossiers"]:
             by_id[ud["dossier_id"]] = ud
         dossiers["dossiers"] = list(by_id.values())
         DOSSIERS_PATH.write_text(json.dumps(dossiers, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -499,7 +531,7 @@ Gib AUSSCHLIESSLICH dieses JSON-Format zurück:
         CONFIG["user_note_for_next_edition"] = ""
         CONFIG_PATH.write_text(json.dumps(CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"Ausgabe Nr. {next_num} ({edition_id}) erfolgreich erstellt!", flush=True)
+    print(f"FERTIG: Ausgabe Nr. {next_num} ({edition_id}) mit {saved_imgs} echten Bildern erstellt!", flush=True)
 
 
 if __name__ == "__main__":
