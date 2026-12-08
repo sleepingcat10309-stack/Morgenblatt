@@ -4,6 +4,7 @@ import datetime
 import html
 import json
 import os
+import random
 import re
 import ssl
 import sys
@@ -14,6 +15,11 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+try:
+    import json_repair
+except ImportError:
+    json_repair = None
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config.json"
@@ -265,15 +271,20 @@ def extract_json(text: str) -> dict:
     m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
     json_str = m.group(1) if m else text[text.find("{"):text.rfind("}") + 1]
     try:
-        return json.loads(json_str)
+        data = json.loads(json_str)
     except json.JSONDecodeError:
-        # Sanfte Reparatur: Steuerzeichen & trailing commas entfernen
-        fixed = re.sub(r"[\x00-\x1f]+", " ", json_str)
-        fixed = re.sub(r",\s*([}\]])", r"\1", fixed)
-        return json.loads(fixed)
+        if json_repair is not None:
+            data = json_repair.loads(json_str)
+        else:
+            fixed = re.sub(r"[\x00-\x1f]+", " ", json_str)
+            fixed = re.sub(r",\s*([}\]])", r"\1", fixed)
+            data = json.loads(fixed)
+    if not isinstance(data, dict) or not data:
+        raise ValueError("JSON-Antwort war leer oder kein Objekt")
+    return data
 
 
-def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None, max_tokens: int = 3500, json_mode: bool = False) -> dict:
+def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None, max_tokens: int = 3500, json_mode: bool = False, seed: int = None) -> dict:
     headers = {"Content-Type": "application/json", "User-Agent": UA_BROWSER}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -282,7 +293,7 @@ def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", ext
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt. Verwende innerhalb deutscher Texte nur typografische Anführungszeichen „…“ statt ASCII-Quotes."},
+            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt. Verwende innerhalb deutscher Texte nur typografische Anführungszeichen „…“ statt gerader ASCII-Quotes."},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.4,
@@ -290,6 +301,8 @@ def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", ext
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
+    if seed is not None:
+        payload["seed"] = seed
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
         raw = r.read().decode("utf-8", errors="ignore")
@@ -330,20 +343,22 @@ def call_llm(prompt: str) -> dict:
         except Exception as e:
             errors.append(f"Groq: {e}")
 
-    # 3. Zero-Key Pollinations (live verifiziert – JSON-Mode + automatische 48s Cooldown-Pause)
-    for attempt in range(2):
+    # 3. Zero-Key Pollinations (JSON-Mode + json-repair + frischer Seed + 48s Cooldown)
+    for attempt in range(3):
         wait_s = 48.0 - (time.time() - _LAST_POLLINATIONS_CALL)
         if _LAST_POLLINATIONS_CALL > 0 and wait_s > 0:
             print(f"Warte {int(wait_s) + 1}s wegen Pollinations Free-Cooldown...", flush=True)
             time.sleep(wait_s + 1)
         try:
+            seed = random.randint(1, 999_999_999)
+            req_prompt = f"{prompt}\n(Anfrage-ID: {seed})"
             _LAST_POLLINATIONS_CALL = time.time()
-            return call_openai_compat("https://text.pollinations.ai/openai", "openai", prompt, max_tokens=3500, json_mode=True)
+            return call_openai_compat("https://text.pollinations.ai/openai", "openai", req_prompt, max_tokens=3500, json_mode=True, seed=seed)
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")[:260]
             print(f"Pollinations (Versuch {attempt+1}) HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
             m_wait = re.search(r"Retry after (\d+)s", err_body)
-            if e.code in (402, 429) and attempt == 0:
+            if e.code in (402, 429) and attempt < 2:
                 delay = int(m_wait.group(1)) + 3 if m_wait else 48
                 print(f"Cooldown erkannt – warte {delay}s und versuche nochmal...", flush=True)
                 time.sleep(delay)

@@ -23,6 +23,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install json-repair
+        run: pip install --quiet json-repair
+
       - name: Generate Today's Edition
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
