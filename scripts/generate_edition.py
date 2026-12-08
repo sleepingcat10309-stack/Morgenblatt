@@ -384,16 +384,85 @@ def compact_item(it: dict) -> dict:
     return out
 
 
+def fetch_og_image(url: str):
+    """Extrahiert og:image oder twitter:image direkt von einer Artikel-Webseite."""
+    if not url or not url.startswith("http"):
+        return None
+    try:
+        page = http_get(url, timeout=8).decode("utf-8", errors="ignore")
+        for pat in [
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+            r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']twitter:image["\']',
+        ]:
+            m = re.search(pat, page, re.I)
+            if m:
+                u = html.unescape(m.group(1)).strip()
+                if u.startswith("http"):
+                    return u
+    except Exception:
+        pass
+    return None
+
+
 def download_image(url: str, dest: Path) -> bool:
     try:
-        data = http_get(url, timeout=12)
+        data = http_get(url, timeout=15)
         if len(data) < 1500:
+            return False
+        # Prüfen ob es wirklich Bilddaten sind (kein HTML-Fehler)
+        if data[:15].lstrip().lower().startswith((b"<!doctype", b"<html")):
             return False
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         return True
     except Exception:
         return False
+
+
+def ensure_article_image(art: dict, img_dir: Path) -> bool:
+    """Garantiert MINDESTENS 1 lokal gespeichertes Bild pro Artikel (1. Rohdaten-Foto, 2. og:image der Quelle, 3. Editorial-Illustration)."""
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", art.get("id", "img")) or "img"
+    img = art.get("image") if isinstance(art.get("image"), dict) else {}
+    candidates = []
+    if img.get("source_url"):
+        candidates.append((img["source_url"], img.get("credit") or "Quelle"))
+    for src in (art.get("sources") or []):
+        s_url = src.get("url") or ""
+        if "github.com/" in s_url:
+            m = re.search(r"github\.com/([^/]+/[^/?#]+)", s_url)
+            if m:
+                candidates.append((f"https://opengraph.githubassets.com/1/{m.group(1)}", "GitHub"))
+        og = fetch_og_image(s_url)
+        if og:
+            candidates.append((og, src.get("label") or "Pressebild"))
+
+    for cand_url, credit in candidates:
+        ext = ".png" if ".png" in cand_url.lower() else ".jpg"
+        fname = f"{safe_id}{ext}"
+        if download_image(cand_url, img_dir / fname):
+            art["image"] = {
+                "path": f"images/{fname}",
+                "remote_url": cand_url,
+                "caption": img.get("caption") or art.get("subheadline") or art.get("headline", ""),
+                "credit": img.get("credit") or credit,
+            }
+            return True
+
+    # Garantierter Fallback: saubere Editorial-Grafik lokal speichern, damit KEIN Artikel ohne Bild bleibt
+    prompt_en = img.get("image_prompt") or art.get("headline", "modern technology newspaper photo")
+    clean_p = urllib.parse.quote(f"editorial newspaper photography, realistic, clean modern journalism, {prompt_en}")
+    gen_url = f"https://image.pollinations.ai/prompt/{clean_p}?width=960&height=540&nologo=true&seed={random.randint(1, 999999)}"
+    fname = f"{safe_id}.jpg"
+    if download_image(gen_url, img_dir / fname):
+        art["image"] = {
+            "path": f"images/{fname}",
+            "caption": img.get("caption") or art.get("headline", ""),
+            "credit": "Morgenblatt Illustration",
+        }
+        return True
+    return False
 
 
 def main():
@@ -440,7 +509,7 @@ REGELN:
 - Erstelle 6 bis 7 starke, ausführliche Artikel (je 2-3 gehaltvolle Absätze), aufgeteilt auf Seite 2 ("page2") und Seite 3 ("page3").
 - Priorisiere Reddit, X/Twitter, GitHub, Produkt-Launches & die Wunsch-Themen!
 - SPANNUNGSBOGEN: Markiere die 3 stärksten Stories mit "is_highlight": true und VERTEILE sie (nicht alle direkt hintereinander!).
-- BILDER: Wenn ein Rohdaten-Eintrag "img" hat, übernimm es als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Sonst weglassen.
+- BILDER (PFLICHT!): JEDER einzelne Artikel MUSS ein "image"-Objekt haben! Wenn ein Rohdaten-Eintrag "img" hat, nimm diese echte URL als "source_url". Wenn nicht, gib zusätzlich ein kurzes englisches "image_prompt" (5-10 Wörter) an!
 
 TECH-ROHDATEN:
 {json.dumps(by_sec["tech"][:18], ensure_ascii=False)}
@@ -473,7 +542,7 @@ Gib NUR dieses JSON zurück:
 NICHT WIEDERHOLEN: {json.dumps(covered_short, ensure_ascii=False)}
 - Seite 5 ("oesterreich"): 2-3 kompakte, fundierte Artikel zu Österreich.
 - Seite 6 ("welt_wirtschaft"): 3 ausführliche Artikel mit Schwerpunkt Wirtschaft, Unternehmen, Märkte & Weltlage (markiere den stärksten mit "is_highlight": true).
-- Wenn "img" vorhanden ist, als "image": {{"source_url":"...","caption":"...","credit":"..."}} übernehmen.
+- BILDER (PFLICHT!): JEDER einzelne Artikel auf Seite 5 und Seite 6 MUSS ein "image"-Objekt haben (entweder echte "img"-URL aus den Rohdaten als "source_url" oder ein kurzes englisches "image_prompt")!
 
 ÖSTERREICH-ROHDATEN:
 {json.dumps(by_sec["oesterreich"][:8], ensure_ascii=False)}
@@ -537,16 +606,8 @@ Gib NUR dieses JSON zurück:
     saved_imgs = 0
     for pg in edition["pages"]:
         for art in pg.get("articles", []):
-            img = art.get("image")
-            if isinstance(img, dict) and img.get("source_url"):
-                ext = ".png" if ".png" in img["source_url"].lower() else ".jpg"
-                fname = f"{re.sub(r'[^a-zA-Z0-9_-]', '', art.get('id', 'img'))}{ext}"
-                if download_image(img["source_url"], img_dir / fname):
-                    img["path"] = f"images/{fname}"
-                    img["remote_url"] = img.pop("source_url")
-                    saved_imgs += 1
-                else:
-                    art.pop("image", None)
+            if ensure_article_image(art, img_dir):
+                saved_imgs += 1
 
     (ed_dir / "edition.json").write_text(json.dumps(edition, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -1,4 +1,4 @@
-const CACHE = 'morgenblatt-v2';
+const CACHE = 'morgenblatt-v3';
 const CORE = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -7,13 +7,19 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.endsWith('.json')) {
+
+  // Network-first für HTML & JSON (damit neue Ausgaben UND UI-Updates sofort ankommen, offline aus Cache)
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname.endsWith('.json')) {
     e.respondWith(
       fetch(e.request).then(res => {
         const copy = res.clone();
@@ -23,6 +29,8 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+
+  // Cache-first für heruntergeladene Bilder & Icons
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
       const copy = res.clone();

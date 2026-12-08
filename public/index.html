@@ -156,13 +156,11 @@
       <div class="topbar-group">
         <button class="btn" id="yesterdayBtn" style="display:none;" title="Vorherige Ausgabe">‹ Gestern</button>
         <select id="editionSelect" class="btn" aria-label="Ausgabe wählen"></select>
-        <span id="offlineBadge" class="offline-dot">Offline ✓</span>
+        <span id="offlineBadge" class="offline-dot">✓</span>
       </div>
-      <div class="topbar-group">
-        <button class="btn" id="fontDown" title="Schrift kleiner">A−</button>
-        <button class="btn" id="fontUp" title="Schrift größer">A+</button>
+      <div class="topbar-group" style="flex-shrink:0;">
         <button class="btn" id="themeToggle" title="Tag/Nacht">Nacht</button>
-        <button class="btn" id="prefsBtn" title="Themen & Präferenzen">⚙ Themen</button>
+        <button class="btn" id="prefsBtn" title="Einstellungen & Themen" style="background:var(--paper-card);font-weight:600;padding:6px 10px;">⚙ Menü</button>
       </div>
     </div>
   </header>
@@ -186,8 +184,15 @@
   <div class="modal-bg" id="prefsModal">
     <div class="modal-sheet" onclick="event.stopPropagation()">
       <div class="modal-head">
-        <h2>Redaktions-Präferenzen</h2>
+        <h2>Einstellungen & Themen</h2>
         <button class="btn" id="closePrefs">Schließen ✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px;border-bottom:1px solid var(--rule);margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:600;">Schriftgröße</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="fontDown" style="border:1px solid var(--rule-strong);padding:5px 12px;">A−</button>
+          <button class="btn" id="fontUp" style="border:1px solid var(--rule-strong);padding:5px 12px;">A+</button>
+        </div>
       </div>
       <div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">
         Wähle aus, welche Themen deine künftigen 05:00-Uhr-Ausgaben besonders stark abdecken sollen (Mehrfachauswahl):
