@@ -1,6 +1,11 @@
 {
-  "latest": "2026-12-08",
+  "latest": "2026-12-08-2",
   "editions": [
+    {
+      "edition_number": 2,
+      "date": "2026-12-08-2",
+      "headline": "Humanoide Roboter werden zum Geschäft – und zum geopolitischen Streitfall"
+    },
     {
       "edition_number": 1,
       "date": "2026-12-08",

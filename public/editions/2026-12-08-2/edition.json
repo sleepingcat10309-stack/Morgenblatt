@@ -1,0 +1,223 @@
+{
+  "edition_number": 2,
+  "date": "2026-12-08-2",
+  "published_at": "2026-12-08T22:26:30+01:00",
+  "title": "Morgenblatt",
+  "front_page": {
+    "lead_story_id": "tech-1",
+    "toc": [
+      {
+        "section": "TECH",
+        "headline": "Humanoide Roboter werden zum Geschäft – und zum geopolitischen Streitfall",
+        "page": 1,
+        "underlined": true,
+        "article_id": "tech-1"
+      },
+      {
+        "section": "TECH",
+        "headline": "Quantenprozessoren sollen sich selbst kalibrieren",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-2"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Wehrdienstreform steht vor dem Beschluss",
+        "page": 5,
+        "underlined": true,
+        "article_id": "at-1"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Libanon: Machtkampf zwischen Hisbollah und Regierung spitzt sich zu",
+        "page": 5,
+        "underlined": false,
+        "article_id": "at-2"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Volkswagen streicht kurzfristig 7500 Stellen und senkt Umsatzprognose",
+        "page": 6,
+        "underlined": true,
+        "article_id": "ww-1"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Chemieproduktion sinkt erneut – Anlagen bleiben schwach ausgelastet",
+        "page": 6,
+        "underlined": false,
+        "article_id": "ww-2"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 2,
+      "section": "tech",
+      "section_label": "Tech · Reddit, X & KI",
+      "articles": [
+        {
+          "id": "tech-1",
+          "kicker": "ROBOTIK",
+          "headline": "Humanoide Roboter werden zum Geschäft – und zum geopolitischen Streitfall",
+          "subheadline": "Mehr als 38.000 ausgelieferte Einheiten markieren einen Wachstumsschub. Doch der Weg von der Vorführung zum verlässlichen Einsatz führt durch eine Lieferkette, die stark von China geprägt ist.",
+          "body": [
+            "Der Markt für humanoide Roboter wächst nach einer aktuellen Branchenübersicht rasch: Die Auslieferungen haben demnach die Marke von 38.000 Geräten überschritten. Treiber sind vor allem Serviceanwendungen – von Aufgaben in Fabriken und Lagern bis zu einfachen Tätigkeiten in Gebäuden. Das ist ein bemerkenswerter Schritt, aber noch kein Beleg dafür, dass menschenähnliche Maschinen bereits breit und wirtschaftlich in den Alltag eingezogen sind. Entscheidend sind Verfügbarkeit, Wartung und die Fähigkeit, in wechselnden Umgebungen zuverlässig zu arbeiten.",
+            "Gleichzeitig wächst die Abhängigkeit der Robotikindustrie von chinesischen Komponenten und Fertigungskapazitäten. Berichte über den Roboterboom in Kalifornien und die zunehmenden Spannungen zwischen den USA und China machen deutlich, dass der Wettlauf nicht nur um bessere Modelle und Bewegungssteuerung geführt wird. Wer Motoren, Sensoren, Batterien und Präzisionsteile kontrolliert, prägt Kosten und Tempo der Branche. Für Unternehmen außerhalb Chinas wird deshalb eine belastbare Zulieferbasis fast ebenso wichtig wie der nächste technische Durchbruch."
+          ],
+          "is_highlight": true,
+          "sources": [
+            {
+              "label": "TechTarget: Humanoid robot shipments top 38,000",
+              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPY3dIVmFkOUt1bUZ5V0pnM0hGUjlNVVF6MTF3c0JvOFUwQ3gwWDZ4Ukt6ZS1BTXhiMEZBd2RnOXlQbURySnc4VzhoT3FDT2tzS3FIVFplNTZOQUgzdjd4NFlfb2FERmxyVUZPcVN5T1JndWhpc3RiTmtGMjJQN2lUVzNsMHcwTE1RajdfcGlkQ21jS0xyQVNGdHJyaVZLMzhqMG9MMA?oc=5"
+            },
+            {
+              "label": "Los Angeles Times: Kaliforniens Roboterboom und China",
+              "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdWlqVlY3VF9tMnlUMTg1YkZvekF4MDNkZk9NcXpJLThmM3VxM3VHTVgyMEdmWHBkamZnQ3RiMVB0c3FuRGVnMmR2S3FLTlN4eVY3dC1vLXBBSWxwWF9WSFpyUlNRalgtWXVEWVh1cl9YNDBmU2FlM0JMLVBBa0xCQnRKLXBPRUZURUotTDhpMUJOcmt4aW5MOUg1OWRwNWJudFZxcGt3?oc=5"
+            },
+            {
+              "label": "Bloomberg: Roboter im US-China-Technologiekonflikt",
+              "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPNW1FeW5CdTRWRGVZZHJHMV9sT0wwTEtReHJ6Skpob1NqQndqRGpTV0d6dkpjNURsSFAwSXkwQ3hEYW81MF9tMjdQWTEwUEdkcjViSVd6NW9UZWFtZ1hxcTNBa1FCcUg0MGFPbURhejZzdDRONWcxNkJJZVdKVmZVUEdmbW93aFJnNGYwdk9XSVk4cXdwNlc1NWdoQnpXWVFKZHo5YU95MEFMSlJFNE1mLWhxX250X05vWEE?oc=5"
+            }
+          ]
+        },
+        {
+          "id": "tech-2",
+          "kicker": "KI-HARDWARE",
+          "headline": "Quantenprozessoren sollen sich selbst kalibrieren",
+          "subheadline": "Quantum Machines stellt ein System vor, das den Abstimmungsaufwand für Quantenchips automatisieren soll. Der Anspruch ist groß: weniger manuelle Eingriffe, stabilere Experimente.",
+          "body": [
+            "Quantenprozessoren sind empfindliche Geräte, deren Betrieb zahlreiche präzise Einstellungen erfordert. Schon kleine Abweichungen können Messergebnisse und Rechenläufe beeinträchtigen; die Kalibrierung kostet Forschungsteams daher Zeit und bindet Spezialwissen. Quantum Machines hat mit Quanta AI ein System vorgestellt, das diese Abstimmung autonom übernehmen soll. Es soll Messdaten auswerten und die Betriebsparameter des Prozessors entsprechend nachführen.",
+            "Der praktische Wert wird sich daran messen lassen, ob das Werkzeug über einzelne Demonstrationen hinaus in unterschiedlichen Laboren und mit verschiedener Hardware funktioniert. Automatisierung könnte die Zahl der Experimente erhöhen und den Zugang zu Quantencomputern vereinfachen. Sie beseitigt jedoch nicht die grundlegenden Hürden der Technologie: Fehlerkorrektur, Skalierung und stabile Qubits bleiben zentrale Aufgaben. Der Launch ist deshalb weniger ein Durchbruch beim Quantenrechnen als ein Versuch, dessen technische Infrastruktur robuster zu machen."
+          ],
+          "is_highlight": false,
+          "sources": [
+            {
+              "label": "The Quantum Insider: Quantum Machines stellt Quanta AI vor",
+              "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNSmJBTEpDcU41d2s4YUFsUlFhYThpQWJISUNKMFAwSHZkZXVMVG1UUmIyYTRHRDRia3VCSWNzQU55bjZXOGxPRWV4SUdzbVVBaEc0THFxUHVINVJrUWRtc09saDBkM29QNnVmLXdmZDJJU24tVFBmRXIyb2xvU2VxVFc1U09mS01OOFotc1JldXlDRzYxV3pRU3RUTzRmbTBpWFF2MUJkWFlNZ1E?oc=5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "section": "tech",
+      "section_label": "Tech · Hardware, GitHub & Zukunft",
+      "articles": []
+    },
+    {
+      "page_number": 4,
+      "section": "updates",
+      "section_label": "Updates & Dossiers",
+      "updates": []
+    },
+    {
+      "page_number": 5,
+      "section": "oesterreich",
+      "section_label": "Österreich",
+      "articles": [
+        {
+          "id": "at-1",
+          "kicker": "PARLAMENT",
+          "headline": "Wehrdienstreform steht vor dem Beschluss",
+          "subheadline": "Der Nationalrat soll über die Neuordnung des Präsenz- und Zivildienstes entscheiden. Welche konkreten Änderungen gelten, geht aus den vorliegenden Angaben nicht hervor.",
+          "body": [
+            "Die Reform des Wehrdienstes steht im Nationalrat vor dem Beschluss. Damit rückt eine Neuordnung des Dienstes in Österreich einen entscheidenden Schritt näher.",
+            "Die verfügbaren Informationen nennen weder die einzelnen Maßnahmen noch den Zeitplan. Für Betroffene wird daher entscheidend sein, welche Regeln der endgültige Gesetzestext festlegt."
+          ],
+          "is_highlight": true,
+          "sources": [
+            {
+              "label": "ORF",
+              "url": "https://orf.at/stories/3450474/"
+            }
+          ]
+        },
+        {
+          "id": "at-2",
+          "kicker": "EUROPA",
+          "headline": "Libanon: Machtkampf zwischen Hisbollah und Regierung spitzt sich zu",
+          "subheadline": "Der Konflikt um den politischen Einfluss der Hisbollah verschärft sich. Die Entwicklung könnte die ohnehin fragile Stabilität des Landes weiter belasten.",
+          "body": [
+            "Im Libanon spitzt sich der Machtkampf zwischen der Hisbollah und der Regierung zu. Der Konflikt stellt die politische Führung des Landes vor eine neue Belastungsprobe.",
+            "Welche konkreten Schritte die Kontrahenten planen, ist aus den vorliegenden Angaben nicht ersichtlich. Für den Staat bleibt zentral, ob politische Auseinandersetzungen innerhalb der Institutionen ausgetragen werden können."
+          ],
+          "is_highlight": false,
+          "sources": [
+            {
+              "label": "ORF",
+              "url": "https://orf.at/stories/3450477/"
+            }
+          ]
+        },
+        {
+          "id": "at-3",
+          "kicker": "UKRAINE",
+          "headline": "Selenskyj erhält in Finnland Hilfszusagen für den Zivilschutz",
+          "subheadline": "Bei einem internationalen Gipfel wurden der Ukraine Unterstützung von mehr als 100 Millionen zugesagt.",
+          "body": [
+            "Der ukrainische Präsident Wolodymyr Selenskyj ist am Dienstag zu einem internationalen Gipfel zum Thema Zivilschutz nach Finnland gereist. Dort erhielt die Ukraine Hilfszusagen im Umfang von mehr als 100 Millionen.",
+            "Die Unterstützung soll dem Zivilschutz zugutekommen. Einzelheiten zur Aufteilung und zum Zeitpunkt der Bereitstellung sind in den vorliegenden Informationen nicht genannt."
+          ],
+          "is_highlight": false,
+          "sources": [
+            {
+              "label": "ORF",
+              "url": "https://orf.at/stories/3450441/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "section": "welt_wirtschaft",
+      "section_label": "Welt & Wirtschaft",
+      "articles": [
+        {
+          "id": "ww-1",
+          "kicker": "AUTOMOBILINDUSTRIE",
+          "headline": "Volkswagen streicht kurzfristig 7500 Stellen und senkt Umsatzprognose",
+          "subheadline": "Der Konzern beschleunigt den Personalabbau vor allem bei der Kernmarke VW und bei Audi. Sinkende Margen erhöhen den Druck auf den Umbau.",
+          "body": [
+            "Volkswagen will kurzfristig rund 7500 Stellen abbauen und rechnet für 2026 mit weniger Umsatz als bisher. Besonders betroffen sind nach Angaben des Konzerns die Kernmarke VW und Audi. Zugleich sinkt die erwartete Marge im laufenden Geschäft – ein Zeichen, dass der Sparkurs nicht allein auf längerfristige Effizienz zielt, sondern auch auf die aktuelle Ertragslage reagiert.",
+            "Den Cashflow soll der erwartete Verkauf der Mehrheit an Everllence verbessern. Damit setzt VW neben dem Stellenabbau auf den Verkauf von Beteiligungen, um finanziellen Spielraum zu gewinnen. Für Beschäftigte und Standorte bleibt entscheidend, wie schnell die Pläne umgesetzt werden und ob sie die Wettbewerbsfähigkeit tatsächlich stärken.",
+            "Die Kombination aus schwächerer Umsatzprognose, Margendruck und Personalabbau zeigt, wie tiefgreifend die Anpassung ausfällt. Der Konzern muss Kosten senken, ohne die Fähigkeit zu verlieren, in neue Modelle und Technologien zu investieren."
+          ],
+          "is_highlight": true,
+          "sources": [
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/unternehmen/industrie/vw-volkswagen-will-kurzfristig-7500-jobs-abbauen-umsatzprognose-sinkt/100276145.html"
+            }
+          ],
+          "image": {
+            "caption": "Eine Ampel leuchtet am Morgen neben dem VW-Markenhochhaus in Wolfsburg.",
+            "credit": "Handelsblatt",
+            "path": "images/ww-1.jpg",
+            "remote_url": "https://images.handelsblatt.com/h9ubUSPeyxc0/cover/900/506/0/0/294/276/0.5/0.5/archiv-04.09.2026-niedersachsen-wolfsburg-eine-ampel-leuchtet-am-morgen-neben-dem-vw-markenhoch.jpg"
+          }
+        },
+        {
+          "id": "ww-2",
+          "kicker": "INDUSTRIE",
+          "headline": "Chemieproduktion sinkt erneut – Anlagen bleiben schwach ausgelastet",
+          "subheadline": "Die deutsche Chemie- und Pharmaindustrie erlebt das vierte schwierige Jahr in Folge. Produktion und Beschäftigung stehen weiter unter Druck.",
+          "body": [
+            "Die Produktion der deutschen Chemie- und Pharmaindustrie ist 2026 erneut zurückgegangen. Die Anlagen sind laut den vorliegenden Angaben zu weniger als drei Vierteln ausgelastet. Damit bleibt ein großer Teil der vorhandenen Kapazitäten ungenutzt – ein deutlicher Hinweis auf die anhaltende Schwäche der Branche.",
+            "Die Krise trifft auch den Arbeitsmarkt: In der Industrie fallen Stellen weg. Für Unternehmen wird es schwieriger, Fixkosten auf eine geringere Produktion zu verteilen; zugleich erhöht eine niedrige Auslastung den Druck, Standorte und Investitionen neu zu bewerten.",
+            "Die Entwicklung reicht über einzelne Betriebe hinaus. Chemieprodukte sind Vorleistungen für zahlreiche Industrien. Anhaltende Schwäche kann deshalb auch Zulieferketten und Investitionsentscheidungen in anderen Bereichen belasten."
+          ],
+          "is_highlight": false,
+          "sources": [
+            {
+              "label": "Tagesschau Wirtschaft",
+              "url": "https://www.tagesschau.de/wirtschaft/chemieindustrie-bilanz-2026-100.html"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
