@@ -263,43 +263,41 @@ def extract_json(text: str) -> dict:
 def call_github_models(prompt: str, token: str) -> dict:
     url = "https://models.github.ai/inference/chat/completions"
     last_err = None
-    for model in ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "openai/gpt-4o"]:
+    for model in ["openai/gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4o"]:
         payload = {
             "model": model,
             "messages": [
-                {"role": "system", "content": "Du bist Chefredakteur einer modernen deutschsprachigen Tageszeitung. Antworte ausschließlich mit einem einzelnen gültigen JSON-Objekt."},
+                {"role": "system", "content": "Du bist Chefredakteur einer modernen deutschsprachigen Tageszeitung. Antworte ausschließlich mit einem einzelnen gültigen JSON-Objekt ohne einleitenden Text."},
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.4,
             "max_tokens": 3900,
-            "response_format": {"type": "json_object"},
         }
         req = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
-                "Accept": "application/vnd.github+json",
                 "Authorization": f"Bearer {token}",
-                "X-GitHub-Api-Version": "2022-11-28",
             },
             method="POST",
         )
         try:
             with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
                 raw = r.read().decode("utf-8", errors="ignore")
-            if not raw.strip():
-                raise ValueError("Leere Antwort vom Server")
-            res = json.loads(raw)
+            try:
+                res = json.loads(raw)
+            except Exception as je:
+                raise ValueError(f"Kein JSON ({je}): {raw[:220]!r}")
             content = res["choices"][0]["message"]["content"]
-            print(f"Generiert mit GitHub Models ({model}, {len(content)} Zeichen)")
+            print(f"Generiert mit GitHub Models ({model}, {len(content)} Zeichen)", flush=True)
             return extract_json(content)
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")[:300]
-            print(f"Modell {model} HTTP {e.code}: {err_body}", file=sys.stderr)
+            print(f"Modell {model} HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
             last_err = f"HTTP {e.code}: {err_body}"
         except Exception as e:
-            print(f"Modell {model} fehlgeschlagen: {e}", file=sys.stderr)
+            print(f"Modell {model} fehlgeschlagen: {e}", file=sys.stderr, flush=True)
             last_err = e
     raise RuntimeError(f"GitHub Models fehlgeschlagen: {last_err}")
 
