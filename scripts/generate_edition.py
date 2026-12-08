@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Morgenblatt Cloud Generator – läuft täglich um 05:00 Uhr auf GitHub Actions (kostenlos über GitHub Models, kein API-Key nötig!)."""
+"""Morgenblatt Cloud Generator – Deep Web-Search, Artikel-Reader, Reddit/X/GitHub & kostenlose GitHub Models."""
 import datetime
 import html
 import json
@@ -7,7 +7,7 @@ import os
 import re
 import ssl
 import sys
-import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -19,18 +19,28 @@ COVERED_PATH = ROOT / "memory" / "covered.json"
 DOSSIERS_PATH = ROOT / "memory" / "dossiers.json"
 INDEX_PATH = ROOT / "public" / "editions" / "index.json"
 
-UA_WEB = "Mozilla/5.0 (X11; Linux x86_64) MorgenblattCloud/1.0"
+UA_BROWSER = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 UA_REDDIT = "linux:morgenblatt.cloud:v1.0"
 CTX = ssl.create_default_context()
 
 
-def http_get(url: str, ua: str = UA_WEB, timeout: int = 12) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "*/*"})
+def http_get(url: str, ua: str = UA_BROWSER, timeout: int = 12) -> bytes:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": ua,
+            "Accept": "text/html,application/xhtml+xml,application/xml,application/json,*/*;q=0.8",
+            "Accept-Language": "de-AT,de;q=0.9,en-US;q=0.8,en;q=0.7",
+        },
+    )
     with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
         return r.read()
 
 
-def clean(text: str, limit: int = 320) -> str:
+def clean(text: str, limit: int = 340) -> str:
     if not text:
         return ""
     t = html.unescape(str(text))
@@ -46,8 +56,79 @@ def first_img(raw_html: str):
     return m.group(1) if m else None
 
 
-def fetch_all_sources():
+def web_search_news(query: str, label: str, section: str, limit: int = 6):
+    """Live-Websuche über Google News RSS + DuckDuckGo HTML Fallback."""
+    found = []
+    try:
+        q = urllib.parse.quote_plus(query)
+        rss_url = f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+        root = ET.fromstring(http_get(rss_url, timeout=10))
+        for e in root.findall(".//item")[:limit]:
+            title = (e.findtext("title") or "").strip()
+            link = (e.findtext("link") or "").strip()
+            if title:
+                found.append({
+                    "source": label,
+                    "section": section,
+                    "title": clean(title, 220),
+                    "summary": "",
+                    "url": link,
+                    "image_url": None,
+                })
+    except Exception:
+        pass
+
+    if len(found) < 2:
+        try:
+            q = urllib.parse.quote_plus(query)
+            ddg_html = http_get(f"https://html.duckduckgo.com/html/?q={q}", timeout=10).decode("utf-8", errors="ignore")
+            for m in re.finditer(r'class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', ddg_html, re.S):
+                href = html.unescape(m.group(1))
+                ud = re.search(r"uddg=([^&]+)", href)
+                real_url = urllib.parse.unquote(ud.group(1)) if ud else href
+                title = clean(m.group(2), 200)
+                if title and real_url.startswith("http"):
+                    found.append({
+                        "source": label,
+                        "section": section,
+                        "title": title,
+                        "summary": "",
+                        "url": real_url,
+                        "image_url": None,
+                    })
+                if len(found) >= limit:
+                    break
+        except Exception:
+            pass
+    return found
+
+
+def enrich_article_deep(item: dict):
+    """Öffnet die echte Zielseite (Browser-Modus), liest Artikelabsätze & og:image."""
+    url = item.get("url") or ""
+    if not url.startswith("http") or any(h in url for h in ["news.google.com", "reddit.com", "github.com"]):
+        return
+    try:
+        page = http_get(url, timeout=8).decode("utf-8", errors="ignore")
+        if not item.get("image_url"):
+            m = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page, re.I)
+            if not m:
+                m = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page, re.I)
+            if m:
+                item["image_url"] = html.unescape(m.group(1))
+        # Artikelabsätze extrahieren (ohne Script/Style)
+        body = re.sub(r"<(script|style|nav|header|footer)[^>]*>.*?</\1>", " ", page, flags=re.S | re.I)
+        paras = [clean(p, 260) for p in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S | re.I)]
+        good = [p for p in paras if len(p) > 65][:3]
+        if good:
+            item["article_excerpt"] = " ".join(good)[:780]
+    except Exception:
+        pass
+
+
+def fetch_all_sources(active_dossiers: list):
     items = []
+
     # 1. Reddit (inkl. echter Bilder & Galerien)
     for sub in CONFIG["sources"].get("reddit", []):
         try:
@@ -73,7 +154,7 @@ def fetch_all_sources():
                     "source": f"Reddit r/{sub['subreddit']}",
                     "section": sub["section"],
                     "title": clean(p.get("title", ""), 200),
-                    "summary": clean(p.get("selftext", ""), 240),
+                    "summary": clean(p.get("selftext", ""), 260),
                     "url": "https://www.reddit.com" + p.get("permalink", ""),
                     "image_url": img,
                     "score": p.get("score", 0),
@@ -81,26 +162,17 @@ def fetch_all_sources():
         except Exception:
             pass
 
-    # 2. X / Twitter Tech & KI Diskussionen (via Google News RSS)
-    try:
-        x_rss = "https://news.google.com/rss/search?q=(x.com+OR+twitter)+AND+(AI+OR+OpenAI+OR+Nvidia+OR+LLM+OR+tech)+when:1d&hl=en-US&gl=US&ceid=US:en"
-        root = ET.fromstring(http_get(x_rss))
-        for e in root.findall(".//item")[:8]:
-            title = (e.findtext("title") or "").strip()
-            link = (e.findtext("link") or "").strip()
-            if title:
-                items.append({
-                    "source": "X / Tech-Diskussion",
-                    "section": "tech",
-                    "title": clean(title, 200),
-                    "summary": "",
-                    "url": link,
-                    "image_url": None,
-                })
-    except Exception:
-        pass
+    # 2. Live Web-Search für X (Twitter) Tech/KI & Produkt-Launches
+    items.extend(web_search_news('(x.com OR twitter) AND (AI OR OpenAI OR Anthropic OR Nvidia OR LLM) when:1d', "Web-Suche · X/Tech", "tech", 6))
+    items.extend(web_search_news('(announced OR launches OR released) AND (AI OR hardware OR chip OR smartphone) when:1d', "Web-Suche · Launches", "tech", 5))
 
-    # 3. GitHub Trending
+    # 3. Live Web-Search speziell für aktive Update-Dossiers!
+    for d in active_dossiers[:5]:
+        topic_q = re.sub(r"[:–—/]+", " ", d.get("topic", ""))[:65]
+        if topic_q:
+            items.extend(web_search_news(f"{topic_q} when:2d", f"Dossier-Suche · {d['dossier_id']}", "updates", 3))
+
+    # 4. GitHub Trending
     try:
         since = (datetime.date.today() - datetime.timedelta(days=CONFIG["sources"].get("github_trending_days", 7))).isoformat()
         gh_url = f"https://api.github.com/search/repositories?q=created:>{since}&sort=stars&order=desc&per_page={CONFIG['sources'].get('github_limit', 10)}"
@@ -118,7 +190,7 @@ def fetch_all_sources():
     except Exception:
         pass
 
-    # 4. Hacker News
+    # 5. Hacker News
     try:
         ids = json.loads(http_get("https://hacker-news.firebaseio.com/v0/topstories.json").decode("utf-8"))[:CONFIG["sources"].get("hackernews_limit", 12)]
         for hid in ids:
@@ -139,7 +211,7 @@ def fetch_all_sources():
     except Exception:
         pass
 
-    # 5. RSS / Atom / RDF Feeds (Tech, Österreich, Welt & Wirtschaft)
+    # 6. RSS / Atom / RDF Feeds (Tech, Österreich, Welt & Wirtschaft)
     for feed in CONFIG["sources"].get("rss", []):
         try:
             raw = http_get(feed["url"])
@@ -174,6 +246,11 @@ def fetch_all_sources():
         except Exception:
             pass
 
+    # 7. Deep-Read: Top-Artikel wirklich öffnen (Volltext-Auszug + og:image Produktfotos)
+    deep_candidates = [it for it in items if it.get("source") in ("TechCrunch", "The Verge", "Heise", "Tagesschau Wirtschaft", "OÖN", "ORF News", "Hacker News")][:16]
+    for it in deep_candidates:
+        enrich_article_deep(it)
+
     return items
 
 
@@ -194,7 +271,7 @@ def call_github_models(prompt: str, token: str) -> dict:
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.4,
-            "max_tokens": 7000,
+            "max_tokens": 7500,
             "response_format": {"type": "json_object"},
         }
         req = urllib.request.Request(
@@ -277,28 +354,31 @@ def main():
     next_num = (max((e.get("edition_number", 0) for e in index.get("editions", [])), default=0)) + 1
     covered = json.loads(COVERED_PATH.read_text(encoding="utf-8"))
     dossiers = json.loads(DOSSIERS_PATH.read_text(encoding="utf-8"))
-    raw_items = fetch_all_sources()
-    print(f"Gesammelt: {len(raw_items)} Rohmeldungen")
+    active_dossiers = [d for d in dossiers.get("dossiers", []) if d.get("status") != "concluded"]
 
-    # Ausgewogene Auswahl für den Prompt (damit Token-Limit immer sicher passt)
-    by_sec = {"tech": [], "oesterreich": [], "welt_wirtschaft": []}
+    raw_items = fetch_all_sources(active_dossiers)
+    enriched_count = sum(1 for i in raw_items if i.get("article_excerpt"))
+    img_count = sum(1 for i in raw_items if i.get("image_url"))
+    print(f"Gesammelt: {len(raw_items)} Meldungen ({enriched_count} tief gelesen, {img_count} mit Bild)")
+
+    by_sec = {"tech": [], "updates": [], "oesterreich": [], "welt_wirtschaft": []}
     for it in raw_items:
         by_sec.setdefault(it.get("section", "tech"), []).append(it)
-    curated_raw = by_sec["tech"][:40] + by_sec["oesterreich"][:12] + by_sec["welt_wirtschaft"][:14]
+    curated_raw = by_sec["tech"][:42] + by_sec["updates"][:10] + by_sec["oesterreich"][:12] + by_sec["welt_wirtschaft"][:14]
 
     prompt = f"""Erstelle Ausgabe Nr. {next_num} der deutschsprachigen Tageszeitung „Morgenblatt“ (Datum {today}).
 
 REGELN (STRENG EINHALTEN):
-1. Sprache: Deutsch, seriöser moderner Zeitungsstil, ausführlich und angenehm lesbar (2-3 Absätze pro Artikel).
+1. Sprache: Deutsch, seriöser moderner Zeitungsstil, ausführlich und fundiert (2-3 gehaltvolle Absätze pro Artikel – nutze die gelieferten article_excerpt-Details!).
 2. KEINE DUPLIKATE: Wiederhole NICHTS aus 'BEREITS BERICHTET', außer es gibt eine wirklich neue Entwicklung für die Updates-Seite!
 3. REIHENFOLGE DER SEITEN:
    - Seite 1 (front_page.toc): Themenweiser mit Seitenzahlen – besondere Highlights NUR über "underlined": true markieren (kein "HIGHLIGHT"-Text!).
-   - Seiten 2-3 (section: "tech"): Tech mit Fokus auf Reddit, X, GitHub, Produkt-Launches, KI, Hardware.
+   - Seiten 2-3 (section: "tech"): Tech mit höchster Priorität auf Reddit, X/Twitter, GitHub, Produkt-Launches, KI, Hardware.
    - Seite 4 (section: "updates"): Updates & Dossiers – nur echte neue Entwicklungen zu laufenden Themen + 1 Satz "recap", status: "active" oder "concluded".
    - Seite 5 (section: "oesterreich"): Österreich.
    - Seite 6 (section: "welt_wirtschaft"): Welt & Wirtschaft (Fokus Wirtschaft & Märkte).
 4. SPANNUNGSBOGEN: Verteile die coolsten/besten Themen gleichmäßig über die Seiten – nicht alle direkt hintereinander!
-5. BILDER: Übernimm echte image_url aus den Rohdaten (z. B. Reddit-Bilder, GitHub-Previews, Pressefotos) als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Ohne echtes Bild einfach "image" weglassen.
+5. BILDER: Übernimm echte image_url aus den Rohdaten (z. B. Reddit-Bilder, Produktfotos, GitHub-Previews, Pressefotos) als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Ohne echtes Bild einfach "image" weglassen.
 
 BEREITS BERICHTET (NICHT WIEDERHOLEN):
 {json.dumps(covered.get("items", [])[-60:], ensure_ascii=False)}
@@ -306,7 +386,7 @@ BEREITS BERICHTET (NICHT WIEDERHOLEN):
 LAUFENDE DOSSIERS:
 {json.dumps(dossiers.get("dossiers", []), ensure_ascii=False)}
 
-ROHDATEN VON HEUTE:
+ROHDATEN & DEEP-RESEARCH-AUSZÜGE VON HEUTE:
 {json.dumps(curated_raw, ensure_ascii=False)}
 
 Gib AUSSCHLIESSLICH dieses JSON-Format zurück:
