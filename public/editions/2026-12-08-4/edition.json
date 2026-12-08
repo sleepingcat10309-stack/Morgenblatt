@@ -1,0 +1,258 @@
+{
+  "edition_number": 4,
+  "date": "2026-12-08-4",
+  "published_at": "2026-12-08T22:46:57+01:00",
+  "title": "Morgenblatt",
+  "front_page": {
+    "lead_story_id": "tech-1",
+    "toc": [
+      {
+        "section": "TECH",
+        "headline": "Ein kleines Sprachmodell zeigt, wie weit Training zu Hause reicht",
+        "page": 1,
+        "underlined": true,
+        "article_id": "tech-1"
+      },
+      {
+        "section": "TECH",
+        "headline": "Quantenprozessoren sollen sich selbst kalibrieren",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-2"
+      },
+      {
+        "section": "TECH",
+        "headline": "KI-Agenten kommen in die Steuerprüfung",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-3"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Wehrdienstreform steht vor Beschluss",
+        "page": 5,
+        "underlined": true,
+        "article_id": "at-1"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Selenskyj erhält in Finnland Zusagen für den Zivilschutz",
+        "page": 5,
+        "underlined": false,
+        "article_id": "at-2"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "VW streicht kurzfristig rund 7500 Stellen und senkt Prognose",
+        "page": 6,
+        "underlined": true,
+        "article_id": "ww-1"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Deutschlands Chemieproduktion sinkt – Anlagen bleiben unterausgelastet",
+        "page": 6,
+        "underlined": false,
+        "article_id": "ww-2"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 2,
+      "section": "tech",
+      "section_label": "Tech · Reddit, X & KI",
+      "articles": [
+        {
+          "id": "tech-1",
+          "kicker": "KI-FORTSCHRITT",
+          "headline": "Ein kleines Sprachmodell zeigt, wie weit Training zu Hause reicht",
+          "subheadline": "Das Open-Source-Projekt Lyra dokumentiert einen vollständigen Trainingsweg – und macht die Grenzen lokaler KI sichtbar.",
+          "body": [
+            "Das GitHub-Projekt Lyra beschreibt einen Decoder-Transformer mit 326 Millionen Parametern, der von Grund auf mit 6,4 Milliarden Tokens trainiert wurde. Als Hardware nennt das Team eine einzelne RTX 3060 Ti. Zum Repository gehören demnach nicht nur das Modell, sondern auch Schritte für Vortraining, nachgelagertes Fine-Tuning und Inferenz. Damit ist Lyra weniger ein neuer Spitzenreiter als ein nachvollziehbares Lehrstück: Wie entsteht ein Sprachmodell, wenn Rechenbudget und Infrastruktur begrenzt sind?",
+            "Gerade diese Größenordnung macht das Projekt interessant. Sie senkt die Einstiegshürde für Experimente, ersetzt aber keine großen Modelle: Datenqualität, Trainingsdauer und Auswertung bleiben entscheidend, und aus einer Parameterzahl allein folgt noch keine verlässliche Leistung. Für Entwicklerinnen und Entwickler ist der offene Ablauf dennoch wertvoll, weil sich Entscheidungen prüfen und reproduzieren lassen. Der praktische Fortschritt liegt hier nicht im Versprechen eines universellen Assistenten, sondern im besser zugänglichen Wissen darüber, wie Modelle gebaut werden."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/tech-1.jpg",
+            "remote_url": "https://opengraph.githubassets.com/1/luka0x12/Lyra",
+            "caption": "Das Lyra-Repository dokumentiert Training und Inferenz eines kompakten Transformers.",
+            "credit": "GitHub / luka0x12"
+          },
+          "sources": [
+            {
+              "label": "GitHub: Lyra",
+              "url": "https://github.com/luka0x12/Lyra"
+            }
+          ]
+        },
+        {
+          "id": "tech-2",
+          "kicker": "QUANTENCOMPUTING",
+          "headline": "Quantenprozessoren sollen sich selbst kalibrieren",
+          "subheadline": "Quantum Machines stellt ein System vor, das die Abstimmung von Quantenhardware automatisieren soll.",
+          "body": [
+            "Quantum Machines hat laut einer Mitteilung ein System namens Quanta AI zur autonomen Kalibrierung von Quantenprozessoren vorgestellt. Die Aufgabe ist anspruchsvoll: Ein Quantenchip muss präzise eingestellt werden, damit seine Qubits kontrollierbar bleiben und Rechenoperationen reproduzierbar funktionieren. Solche Abstimmungen sind bislang oft zeitaufwendig und verlangen spezialisiertes Fachwissen.",
+            "Automatisierung könnte die Betriebszeit von Quantenanlagen erhöhen und Fachleuten mehr Raum für Experimente geben. Sie beseitigt jedoch nicht die grundlegenden Probleme der Technologie: Fehleranfälligkeit, begrenzte Skalierung und die Frage, welche Anwendungen einen praktischen Vorteil bringen. Entscheidend wird sein, wie transparent das System seine Anpassungen dokumentiert und ob es sich auf unterschiedliche Prozessorarchitekturen übertragen lässt. Die Ankündigung markiert damit einen Schritt bei der Betriebssoftware – noch keinen Beleg für einen unmittelbar nutzbaren Quantenvorsprung."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/tech-2.jpg",
+            "remote_url": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+            "caption": "Automatisierte Kalibrierung soll Quantenprozessoren stabiler betreiben.",
+            "credit": "Illustration"
+          },
+          "sources": [
+            {
+              "label": "The Quantum Insider",
+              "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNSmJBTEpDcU41d2s4YUFsUlFhYThpQWJISUNKMFAwSHZkZXVMVG1UUmIyYTRHRDRia3VCSWNzQU55bjZXOGxPRWV4SUdzbVVBaEc0THFxUHVINVJrUWRtc09saDBkM29QNnVmLXdmZDJJU24tVFBmRXIyb2xvU2VxVFc1U09mS01OOFotc1JldXlDRzYxV3pRU3RUTzRmbTBpWFF2MUJkWFlNZ1E?oc=5"
+            }
+          ]
+        },
+        {
+          "id": "tech-3",
+          "kicker": "ROBOTIK & AUTOMATISIERUNG",
+          "headline": "KI-Agenten kommen in die Steuerprüfung",
+          "subheadline": "Ein neues Werkzeug soll Prüfungen von Finanzkontrollen automatisieren – menschliche Verantwortung bleibt zentral.",
+          "body": [
+            "Das Unternehmen Fieldguide bringt nach einem Bericht von CPA Practice Advisor einen Field Auditor für SOX-Prüfungen auf den Markt und erweitert seine Angebote um KI-Agenten für Steueraufgaben. Die Software soll Arbeitsabläufe in der Prüfung unterstützen, etwa Informationen zusammentragen und standardisierte Schritte abarbeiten. Damit wandert agentische KI aus der allgemeinen Büroassistenz in ein Umfeld, in dem Nachvollziehbarkeit und regelkonforme Dokumentation besonders wichtig sind.",
+            "Automatisierte Vorbereitung kann Fachleute entlasten, doch ein Agent ist nicht automatisch ein verlässlicher Prüfer. Bei Finanzkontrollen müssen Herkunft und Vollständigkeit von Belegen nachvollziehbar sein; fehlerhafte Zuordnungen können weitreichende Folgen haben. Unternehmen werden deshalb klären müssen, welche Entscheidungen die Software selbst treffen darf, wie Ergebnisse geprüft werden und wer für Fehler einsteht. Der Markteintritt zeigt, dass KI zunehmend konkrete Fachprozesse übernimmt – und dass ihre Qualität an Prüfpfaden, nicht an einer flüssigen Demo gemessen wird."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/tech-3.jpg",
+            "remote_url": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+            "caption": "KI-Agenten sollen standardisierte Schritte in Finanzprüfungen übernehmen.",
+            "credit": "Illustration"
+          },
+          "sources": [
+            {
+              "label": "CPA Practice Advisor",
+              "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQdGhLdXltcU5FZVVQX190OVZZNlktNkFoRkNPZVZFal9kUk44UWE4WXZxZmRVaEtEVkJnSXlHLVdiUi14c3VSckZZcFNYM2tsV0RKYU5sNEhIM0Q1WmcxdzFyankzcUtaNEhlTDY5djg1TE9wbmdTcEkxeUR5SGl1Q3FSS2cyRVljY2hSWkliMENEWHUwci1HeUJuY21GeEhMV3Z3MkVIeFQ5OEhKMFhUMkJtQ3o1dVRhQzNj?oc=5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "section": "tech",
+      "section_label": "Tech · Hardware, GitHub & Zukunft",
+      "articles": []
+    },
+    {
+      "page_number": 4,
+      "section": "updates",
+      "section_label": "Updates & Dossiers",
+      "updates": []
+    },
+    {
+      "page_number": 5,
+      "section": "oesterreich",
+      "section_label": "Österreich",
+      "articles": [
+        {
+          "id": "at-1",
+          "kicker": "PARLAMENT",
+          "headline": "Wehrdienstreform steht vor Beschluss",
+          "subheadline": "Der Nationalrat soll über neue Regeln für den Wehrdienst entscheiden. Die Reform berührt eine zentrale Frage der Sicherheitsvorsorge: Wie lässt sich Österreichs Fähigkeit zur Landesverteidigung langfristig sichern?",
+          "body": [
+            "Mit der Reform erreicht die Debatte über den Wehrdienst eine entscheidende parlamentarische Etappe. Der Nationalrat steht vor einem Beschluss; die vorliegenden Informationen nennen allerdings keine konkreten Änderungen bei Dauer, Umfang oder Dienstpflicht. Diese Details sind für die Bewertung maßgeblich.",
+            "Im Zentrum steht der Zielkonflikt zwischen dem Personalbedarf des Bundesheers und den Belastungen für junge Menschen. Für die Umsetzung wird entscheidend sein, ob ausreichend Ausbilder, Infrastruktur und finanzielle Mittel bereitstehen – und ob die geplanten Maßnahmen tatsächlich mehr verfügbare Kräfte schaffen."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/at-1.png",
+            "remote_url": "https://orf.at/mojo/1_4_1/storyserver//news/common/images/og-fallback-news.png",
+            "caption": "Der Nationalrat soll über neue Regeln für den Wehrdienst entscheiden. Die Reform berührt eine zentrale Frage der Sicherheitsvorsorge: Wie lässt sich Österreichs Fähigkeit zur Landesverteidigung langfristig sichern?",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450474/"
+            }
+          ]
+        },
+        {
+          "id": "at-2",
+          "kicker": "AUSSENPOLITIK",
+          "headline": "Selenskyj erhält in Finnland Zusagen für den Zivilschutz",
+          "subheadline": "Bei einem internationalen Gipfel wurden der Ukraine Hilfen von mehr als 100 Millionen Euro in Aussicht gestellt. Im Fokus stehen Schutz und Krisenvorsorge im Krieg.",
+          "body": [
+            "Der ukrainische Präsident Wolodymyr Selenskyj ist am Dienstag zu einem internationalen Gipfel über Zivilschutz nach Finnland gereist. Dort erhielt die Ukraine Hilfszusagen im Umfang von mehr als 100 Millionen Euro, wie ORF berichtet.",
+            "Zivilschutz ist für die Ukraine angesichts anhaltender Angriffe auf zivile Infrastruktur ein besonders dringendes Thema. Die Zusagen sollen die Widerstandsfähigkeit stärken; welche Projekte konkret finanziert werden und wann die Mittel fließen, geht aus den vorliegenden Angaben nicht hervor."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/at-2.jpg",
+            "remote_url": "https://ibs.orf.at/news?image=https%3A%2F%2Fassets.orf.at%2Fmims%2F2026%2F50%2F40%2Fcrops%2Fw%3D1200%2Ch%3D630%2Cq%3D75%2F3277061_master_1272540_ukraine_krieg_finnland_zivilschutz_r.jpg%3Fs%3Db26220921e502a07448af4039fd2459a00240484",
+            "caption": "Bei einem internationalen Gipfel wurden der Ukraine Hilfen von mehr als 100 Millionen Euro in Aussicht gestellt. Im Fokus stehen Schutz und Krisenvorsorge im Krieg.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450441/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "section": "welt_wirtschaft",
+      "section_label": "Welt & Wirtschaft",
+      "articles": [
+        {
+          "id": "ww-1",
+          "kicker": "KONJUNKTUR",
+          "headline": "VW streicht kurzfristig rund 7500 Stellen und senkt Prognose",
+          "subheadline": "Der Konzern beschleunigt den Abbau vor allem bei der Kernmarke VW und bei Audi. Zugleich drücken eine niedrigere Umsatzprognose und eine sinkende Marge auf den Ausblick für 2026.",
+          "body": [
+            "Volkswagen will kurzfristig rund 7500 Stellen abbauen und rechnet für 2026 mit weniger Umsatz als bisher. Der Stellenabbau konzentriert sich laut Handelsblatt vor allem auf die Kernmarke Volkswagen und Audi. Der Konzern reagiert damit auf den anhaltenden Druck, Kosten zu senken und seine Strukturen an ein schwierigeres Geschäftsumfeld anzupassen.",
+            "Auch im laufenden Geschäft wird die Lage anspruchsvoller: Die Marge sinkt. Der erwartete Verkauf der Mehrheit an Everllence soll den Cashflow verbessern, kann aber die schwächere operative Entwicklung nicht allein ausgleichen. Für Beschäftigte und Standorte wächst damit die Unsicherheit; für Anleger wird entscheidend, ob die Einsparungen rasch genug greifen, ohne die Wettbewerbsfähigkeit zu beschädigen.",
+            "Der Schritt fällt in eine Phase tiefgreifender Veränderungen für die Autoindustrie. Hohe Investitionen, intensiver Wettbewerb und ein schwieriger Absatz machen die Balance zwischen kurzfristiger Kostendisziplin und langfristiger Transformation zum zentralen Prüfstein des Konzerns."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/ww-1.jpg",
+            "remote_url": "https://images.handelsblatt.com/h9ubUSPeyxc0/cover/900/506/0/0/294/276/0.5/0.5/archiv-04.09.2026-niedersachsen-wolfsburg-eine-ampel-leuchtet-am-morgen-neben-dem-vw-markenhoch.jpg",
+            "caption": "Der Konzern beschleunigt den Abbau vor allem bei der Kernmarke VW und bei Audi. Zugleich drücken eine niedrigere Umsatzprognose und eine sinkende Marge auf den Ausblick für 2026.",
+            "credit": "Quelle"
+          },
+          "sources": [
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/unternehmen/industrie/vw-volkswagen-will-kurzfristig-7500-jobs-abbauen-umsatzprognose-sinkt/100276145.html"
+            }
+          ]
+        },
+        {
+          "id": "ww-2",
+          "kicker": "CHEMIEINDUSTRIE",
+          "headline": "Deutschlands Chemieproduktion sinkt – Anlagen bleiben unterausgelastet",
+          "subheadline": "Die Branche steckt laut Bilanz 2026 im vierten schwierigen Jahr in Folge. Weniger Produktion und wegfallende Stellen verschärfen den Druck auf den Industriestandort.",
+          "body": [
+            "Die deutsche Chemie- und Pharmaindustrie hat 2026 erneut weniger produziert. Die Anlagen seien zu weniger als drei Vierteln ausgelastet, berichtet die Tagesschau. Zugleich fallen Arbeitsplätze weg – ein weiteres Warnsignal für eine Branche, deren Produkte für zahlreiche industrielle Wertschöpfungsketten unverzichtbar sind.",
+            "Eine niedrige Auslastung verteuert den Betrieb: Fixkosten verteilen sich auf weniger Erzeugnisse, während Unternehmen ihre Kapazitäten und Investitionen überprüfen müssen. Der Befund trifft nicht nur einzelne Werke. Chemieprodukte sind Vorleistungen für zahlreiche Bereiche, sodass anhaltende Schwäche auch Zulieferer und verarbeitende Betriebe belasten kann.",
+            "Die vorliegenden Angaben benennen keine einzelne Ursache für den Rückgang. Für eine Erholung werden daher neben der Nachfrage auch verlässliche Rahmenbedingungen und wettbewerbsfähige Produktionskosten wichtig sein. Bleibt die Auslastung niedrig, steigt das Risiko, dass vorübergehende Kürzungen in dauerhafte Standortentscheidungen münden."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/ww-2.jpg",
+            "remote_url": "https://images.tagesschau.de/image/3d2bb9b3-608a-4d17-ae1d-fd6c3896f9d6/AAABolY_BZI/AAABnSSvrFg/16x9-big/chemie-anlage-abstrakt-100.jpg?width=1280",
+            "caption": "Die Branche steckt laut Bilanz 2026 im vierten schwierigen Jahr in Folge. Weniger Produktion und wegfallende Stellen verschärfen den Druck auf den Industriestandort.",
+            "credit": "Tagesschau Wirtschaft"
+          },
+          "sources": [
+            {
+              "label": "Tagesschau Wirtschaft",
+              "url": "https://www.tagesschau.de/wirtschaft/chemieindustrie-bilanz-2026-100.html"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

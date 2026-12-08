@@ -1,6 +1,11 @@
 {
-  "latest": "2026-12-08-3",
+  "latest": "2026-12-08-4",
   "editions": [
+    {
+      "edition_number": 4,
+      "date": "2026-12-08-4",
+      "headline": "Ein kleines Sprachmodell zeigt, wie weit Training zu Hause reicht"
+    },
     {
       "edition_number": 3,
       "date": "2026-12-08-3",
