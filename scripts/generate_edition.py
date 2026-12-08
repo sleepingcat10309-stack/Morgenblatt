@@ -263,7 +263,7 @@ def extract_json(text: str) -> dict:
 def call_github_models(prompt: str, token: str) -> dict:
     url = "https://models.github.ai/inference/chat/completions"
     last_err = None
-    for model in ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]:
+    for model in ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "openai/gpt-4o"]:
         payload = {
             "model": model,
             "messages": [
@@ -271,7 +271,7 @@ def call_github_models(prompt: str, token: str) -> dict:
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.4,
-            "max_tokens": 7500,
+            "max_tokens": 3900,
             "response_format": {"type": "json_object"},
         }
         req = urllib.request.Request(
@@ -287,9 +287,17 @@ def call_github_models(prompt: str, token: str) -> dict:
         )
         try:
             with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
-                res = json.loads(r.read().decode("utf-8"))
-            print(f"Generiert mit GitHub Models ({model})")
-            return extract_json(res["choices"][0]["message"]["content"])
+                raw = r.read().decode("utf-8", errors="ignore")
+            if not raw.strip():
+                raise ValueError("Leere Antwort vom Server")
+            res = json.loads(raw)
+            content = res["choices"][0]["message"]["content"]
+            print(f"Generiert mit GitHub Models ({model}, {len(content)} Zeichen)")
+            return extract_json(content)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="ignore")[:300]
+            print(f"Modell {model} HTTP {e.code}: {err_body}", file=sys.stderr)
+            last_err = f"HTTP {e.code}: {err_body}"
         except Exception as e:
             print(f"Modell {model} fehlgeschlagen: {e}", file=sys.stderr)
             last_err = e
@@ -363,8 +371,17 @@ def main():
 
     by_sec = {"tech": [], "updates": [], "oesterreich": [], "welt_wirtschaft": []}
     for it in raw_items:
-        by_sec.setdefault(it.get("section", "tech"), []).append(it)
-    curated_raw = by_sec["tech"][:42] + by_sec["updates"][:10] + by_sec["oesterreich"][:12] + by_sec["welt_wirtschaft"][:14]
+        # Kompakte Kopie für das 8k-Token-Fenster von GitHub Models
+        compact = {
+            "source": it.get("source"),
+            "section": it.get("section"),
+            "title": it.get("title"),
+            "info": (it.get("article_excerpt") or it.get("summary") or "")[:300],
+            "url": it.get("url"),
+            "image_url": it.get("image_url"),
+        }
+        by_sec.setdefault(it.get("section", "tech"), []).append(compact)
+    curated_raw = by_sec["tech"][:18] + by_sec["updates"][:6] + by_sec["oesterreich"][:6] + by_sec["welt_wirtschaft"][:7]
 
     prompt = f"""Erstelle Ausgabe Nr. {next_num} der deutschsprachigen Tageszeitung „Morgenblatt“ (Datum {today}).
 
