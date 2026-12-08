@@ -8,6 +8,9 @@ on:
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -36,9 +39,10 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload Morgenblatt.apk
-        uses: actions/upload-artifact@v4
-        with:
-          name: Morgenblatt-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 90
+      - name: Publish Direct APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Morgenblatt.apk
+          gh release delete latest --yes || true
+          gh release create latest Morgenblatt.apk --title "Morgenblatt App" --notes "Direkter APK-Download fürs Pixel 10 Pro"
