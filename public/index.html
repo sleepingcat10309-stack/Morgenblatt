@@ -39,315 +39,114 @@
     -webkit-font-smoothing: antialiased;
     transition: background .2s, color .2s;
   }
-  .shell {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 0 20px calc(84px + env(safe-area-inset-bottom));
-  }
-
-  /* Minimalist sticky top bar */
+  .shell { max-width: 680px; margin: 0 auto; padding: 0 20px calc(84px + env(safe-area-inset-bottom)); }
   .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
   }
   .topbar-inner {
-    max-width: 680px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    max-width: 680px; margin: 0 auto; display: flex; align-items: center;
+    justify-content: space-between; gap: 6px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .topbar-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .topbar-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .btn {
-    background: transparent;
-    color: var(--ink);
-    border: none;
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: inherit;
-    white-space: nowrap;
+    background: transparent; color: var(--ink); border: none; border-radius: 6px;
+    padding: 6px 8px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
   }
   .btn:hover { background: var(--paper-card); }
   .btn:active { opacity: .6; }
   .btn:disabled { opacity: .3; cursor: default; }
-  select.btn {
-    max-width: 155px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: var(--paper-card);
-    padding: 5px 8px;
+  .btn-primary {
+    background: var(--ink); color: var(--paper); padding: 9px 14px; font-weight: 600;
   }
-  .offline-dot {
-    font-size: 11px;
-    color: var(--status-active);
-    font-weight: 600;
-    display: none;
-    white-space: nowrap;
-  }
+  select.btn { max-width: 145px; overflow: hidden; text-overflow: ellipsis; background: var(--paper-card); padding: 5px 8px; }
+  .offline-dot { font-size: 11px; color: var(--status-active); font-weight: 600; display: none; white-space: nowrap; }
 
-  /* Masthead */
-  .masthead {
-    text-align: center;
-    padding: 24px 0 14px;
-    border-bottom: 2px solid var(--rule-strong);
-    margin-bottom: 22px;
-  }
-  .masthead h1 {
-    margin: 0;
-    font-size: clamp(34px, 9.5vw, 50px);
-    letter-spacing: 0.03em;
-    font-weight: 700;
-    line-height: 1;
-  }
+  .masthead { text-align: center; padding: 24px 0 14px; border-bottom: 2px solid var(--rule-strong); margin-bottom: 22px; }
+  .masthead h1 { margin: 0; font-size: clamp(34px, 9.5vw, 50px); letter-spacing: 0.03em; font-weight: 700; line-height: 1; }
   .masthead-meta {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid var(--rule);
+    margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--rule);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 11px;
-    color: var(--ink-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    display: flex;
-    justify-content: space-between;
+    font-size: 11px; color: var(--ink-muted); letter-spacing: 0.08em; text-transform: uppercase;
+    display: flex; justify-content: space-between;
   }
 
-  /* Themenweiser (Heute im Blatt) */
-  .toc-box {
-    background: var(--paper-card);
-    border-top: 1.5px solid var(--rule-strong);
-    border-bottom: 1px solid var(--rule);
-    padding: 16px 18px;
-    margin-bottom: 28px;
-    border-radius: 2px;
-  }
-  .toc-title {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin: 0 0 10px;
-  }
-  .toc-section {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 14px 0 4px;
-  }
+  .toc-box { background: var(--paper-card); border-top: 1.5px solid var(--rule-strong); border-bottom: 1px solid var(--rule); padding: 16px 18px; margin-bottom: 28px; border-radius: 2px; }
+  .toc-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 10px; }
+  .toc-section { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 14px 0 4px; }
   .toc-section:first-of-type { margin-top: 4px; }
-  .toc-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 14px;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--rule);
-    cursor: pointer;
-    font-size: calc(15px * var(--font-scale));
-    line-height: 1.42;
-  }
+  .toc-item { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--rule); cursor: pointer; font-size: calc(15px * var(--font-scale)); line-height: 1.42; }
   .toc-item:last-child { border-bottom: none; }
-  .toc-headline.underlined {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 3px;
-    font-weight: 600;
-  }
-  .toc-page {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    white-space: nowrap;
-  }
+  .toc-headline.underlined { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 600; }
+  .toc-page { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; }
 
-  /* Section header */
-  .section-banner {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-top: 1.5px solid var(--rule-strong);
-    border-bottom: 1px solid var(--rule);
-    padding: 8px 0;
-    margin: 16px 0 24px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
-
-  /* Articles */
-  .article {
-    padding-bottom: 26px;
-    margin-bottom: 28px;
-    border-bottom: 1px solid var(--rule);
-  }
+  .section-banner { display: flex; justify-content: space-between; align-items: baseline; border-top: 1.5px solid var(--rule-strong); border-bottom: 1px solid var(--rule); padding: 8px 0; margin: 16px 0 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
+  .article { padding-bottom: 26px; margin-bottom: 28px; border-bottom: 1px solid var(--rule); }
   .article:last-child { border-bottom: none; margin-bottom: 10px; }
-  .kicker {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 6px;
-  }
-  .headline {
-    margin: 0 0 10px;
-    font-size: calc(23px * var(--font-scale));
-    line-height: 1.24;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
+  .kicker { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .headline { margin: 0 0 10px; font-size: calc(23px * var(--font-scale)); line-height: 1.24; font-weight: 700; letter-spacing: -0.01em; }
   .article.lead .headline { font-size: calc(27px * var(--font-scale)); }
-  .subheadline {
-    margin: 0 0 16px;
-    font-size: calc(15.5px * var(--font-scale));
-    color: var(--ink-muted);
-    line-height: 1.5;
-  }
-  .body p {
-    margin: 0 0 14px;
-    font-size: calc(16.5px * var(--font-scale));
-  }
-  figure {
-    margin: 18px 0;
-    cursor: zoom-in;
-  }
-  figure img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 2px;
-    background: var(--paper-card);
-  }
-  figcaption {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 12px;
-    color: var(--ink-muted);
-    margin-top: 7px;
-    line-height: 1.45;
-  }
-  .sources {
-    margin-top: 14px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 12px;
-    color: var(--ink-muted);
-  }
-  .sources a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    margin-right: 12px;
-  }
+  .subheadline { margin: 0 0 16px; font-size: calc(15.5px * var(--font-scale)); color: var(--ink-muted); line-height: 1.5; }
+  .body p { margin: 0 0 14px; font-size: calc(16.5px * var(--font-scale)); }
+  figure { margin: 18px 0; cursor: zoom-in; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 2px; background: var(--paper-card); }
+  figcaption { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--ink-muted); margin-top: 7px; line-height: 1.45; }
+  .sources { margin-top: 14px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--ink-muted); }
+  .sources a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; margin-right: 12px; }
 
-  /* Updates / Dossiers */
-  .update-card {
-    padding: 18px 0;
-    border-bottom: 1px solid var(--rule);
-  }
+  .update-card { padding: 18px 0; border-bottom: 1px solid var(--rule); }
   .update-card:first-of-type { padding-top: 4px; }
   .update-card:last-child { border-bottom: none; }
-  .update-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-  .update-topic {
-    font-size: calc(19px * var(--font-scale));
-    line-height: 1.3;
-    font-weight: 700;
-    margin: 0;
-  }
-  .status-pill {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 3px 7px;
-    border: 1px solid currentColor;
-    border-radius: 3px;
-    white-space: nowrap;
-    margin-top: 2px;
-  }
+  .update-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .update-topic { font-size: calc(19px * var(--font-scale)); line-height: 1.3; font-weight: 700; margin: 0; }
+  .status-pill { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 7px; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; margin-top: 2px; }
   .status-pill.active { color: var(--status-active); }
   .status-pill.concluded { color: var(--status-done); }
-  .update-recap {
-    font-size: calc(14px * var(--font-scale));
-    color: var(--ink-muted);
-    margin: 0 0 10px;
-  }
-  .update-new {
-    font-size: calc(16px * var(--font-scale));
-    margin: 0;
-  }
+  .update-recap { font-size: calc(14px * var(--font-scale)); color: var(--ink-muted); margin: 0 0 10px; }
+  .update-new { font-size: calc(16px * var(--font-scale)); margin: 0; }
 
-  /* Clean Bottom Page Bar */
-  .pager {
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    background: var(--paper);
-    border-top: 1px solid var(--rule);
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 13px;
-  }
-  .pager-inner {
-    max-width: 680px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  .pager { position: fixed; left: 0; right: 0; bottom: 0; background: var(--paper); border-top: 1px solid var(--rule); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; }
+  .pager-inner { max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
   #pageIndicator { font-size: 12.5px; color: var(--ink-muted); font-weight: 500; }
 
   /* Lightbox */
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 14, 13, 0.95);
-    z-index: 100;
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    overflow: auto;
-  }
+  .lightbox { position: fixed; inset: 0; background: rgba(15, 14, 13, 0.95); z-index: 100; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; overflow: auto; }
   .lightbox.open { display: flex; }
-  .lightbox img {
-    max-width: 100%;
-    max-height: 80vh;
-    object-fit: contain;
-    transition: transform .2s ease;
-  }
+  .lightbox img { max-width: 100%; max-height: 80vh; object-fit: contain; transition: transform .2s ease; }
   .lightbox img.zoomed { transform: scale(1.85); cursor: zoom-out; }
-  .lightbox-cap {
-    color: #E2DDD3;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 12.5px;
-    margin-top: 12px;
-    text-align: center;
-    max-width: 600px;
-    line-height: 1.45;
+  .lightbox-cap { color: #E2DDD3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12.5px; margin-top: 12px; text-align: center; max-width: 600px; line-height: 1.45; }
+
+  /* Präferenz-Einstellungen Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(20, 19, 17, 0.65); z-index: 90;
+    display: none; align-items: flex-end; justify-content: center;
   }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    background: var(--paper); color: var(--ink); width: 100%; max-width: 680px;
+    max-height: 88vh; overflow-y: auto; border-top: 2px solid var(--rule-strong);
+    border-radius: 14px 14px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h2 { margin: 0; font-family: Georgia, serif; font-size: 21px; }
+  .pref-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); margin: 16px 0 8px; }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--rule-strong); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: inherit;
+    transition: background .15s, color .15s;
+  }
+  .chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+  .pref-input {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--rule-strong); border-radius: 6px;
+    background: var(--paper-card); color: var(--ink); font-family: inherit; font-size: 13.5px;
+  }
+  .pref-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+  .pref-status { font-size: 12px; color: var(--status-active); margin-top: 8px; min-height: 18px; }
   .empty { text-align: center; padding: 64px 16px; color: var(--ink-muted); }
 </style>
 </head>
@@ -363,6 +162,7 @@
         <button class="btn" id="fontDown" title="Schrift kleiner">A−</button>
         <button class="btn" id="fontUp" title="Schrift größer">A+</button>
         <button class="btn" id="themeToggle" title="Tag/Nacht">Nacht</button>
+        <button class="btn" id="prefsBtn" title="Themen & Präferenzen">⚙ Themen</button>
       </div>
     </div>
   </header>
@@ -382,11 +182,72 @@
     <div class="lightbox-cap" id="lightboxCap"></div>
   </div>
 
+  <!-- Präferenz-Einstellungen (Multiple Choice Themen für künftige Ausgaben) -->
+  <div class="modal-bg" id="prefsModal">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Redaktions-Präferenzen</h2>
+        <button class="btn" id="closePrefs">Schließen ✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">
+        Wähle aus, welche Themen deine künftigen 05:00-Uhr-Ausgaben besonders stark abdecken sollen (Mehrfachauswahl):
+      </div>
+
+      <div class="pref-label">Themen (Multiple Choice)</div>
+      <div class="chip-grid" id="topicChips"></div>
+
+      <div class="pref-label">Umfang der Ausgabe</div>
+      <div class="chip-grid" id="lengthChips"></div>
+
+      <div class="pref-label">Notiz an die Redaktion (für die nächste Ausgabe)</div>
+      <input type="text" id="prefNote" class="pref-input" placeholder="z. B. Morgen besonders auf neue Robotik- oder Nvidia-News achten..." />
+
+      <div class="pref-label">Optional: Direkt-Sync zur 05:00-Cloud (GitHub Token)</div>
+      <input type="password" id="ghTokenInput" class="pref-input" placeholder="Optional: GitHub Personal Access Token (bleibt nur lokal auf deinem Handy)" />
+
+      <div class="pref-actions">
+        <button class="btn btn-primary" id="savePrefsBtn">Speichern</button>
+        <button class="btn" id="copyConfigBtn" style="border:1px solid var(--rule-strong);">Auswahl kopieren</button>
+      </div>
+      <div class="pref-status" id="prefStatus"></div>
+    </div>
+  </div>
+
 <script>
+const ALL_TOPICS = [
+  "KI-Fortschritt & Modelle",
+  "KI-Hardware & Chips",
+  "Zukunftstechnologie",
+  "Hardware & Gadgets",
+  "Ökologie & Klima-Tech",
+  "Open Source & GitHub",
+  "Software & Dev-Szene",
+  "Robotik & Automatisierung",
+  "Raumfahrt & Wissenschaft",
+  "Cybersecurity & Datenschutz",
+  "Gaming & Grafik-Tech",
+  "Startups & Tech-Wirtschaft",
+  "Österreich & Regionales",
+  "Weltwirtschaft & Märkte"
+];
+const LENGTH_MODES = [
+  { id: "kompakt", label: "Kompakt (5–8 Min)" },
+  { id: "normal", label: "Normal (15 Min)" },
+  { id: "ausfuehrlich", label: "Sehr lang / Ausführlich" }
+];
+const DEFAULT_TOPICS = [
+  "KI-Fortschritt & Modelle", "KI-Hardware & Chips", "Zukunftstechnologie",
+  "Hardware & Gadgets", "Ökologie & Klima-Tech", "Open Source & GitHub",
+  "Robotik & Automatisierung", "Österreich & Regionales", "Weltwirtschaft & Märkte"
+];
+
 const state = {
   index: null, edition: null, editionDate: null, pageIdx: 0,
   fontScale: parseFloat(localStorage.getItem('mb_font') || '1'),
-  theme: localStorage.getItem('mb_theme') || 'light'
+  theme: localStorage.getItem('mb_theme') || 'light',
+  topics: JSON.parse(localStorage.getItem('mb_topics') || 'null') || DEFAULT_TOPICS.slice(),
+  lengthMode: localStorage.getItem('mb_length') || 'ausfuehrlich',
+  note: localStorage.getItem('mb_note') || ''
 };
 
 function applyPrefs() {
@@ -519,6 +380,88 @@ function render() {
   document.getElementById('nextPage').disabled = state.pageIdx >= totalPages - 1;
 }
 
+function renderPrefsModal() {
+  const tc = document.getElementById('topicChips');
+  tc.innerHTML = ALL_TOPICS.map(t => {
+    const on = state.topics.includes(t);
+    return `<button type="button" class="chip ${on ? 'active' : ''}" data-topic="${esc(t)}">${on ? '✓ ' : ''}${esc(t)}</button>`;
+  }).join('');
+  tc.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => {
+      const t = btn.dataset.topic;
+      if (state.topics.includes(t)) state.topics = state.topics.filter(x => x !== t);
+      else state.topics.push(t);
+      renderPrefsModal();
+    };
+  });
+
+  const lc = document.getElementById('lengthChips');
+  lc.innerHTML = LENGTH_MODES.map(m =>
+    `<button type="button" class="chip ${state.lengthMode === m.id ? 'active' : ''}" data-len="${m.id}">${esc(m.label)}</button>`
+  ).join('');
+  lc.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => { state.lengthMode = btn.dataset.len; renderPrefsModal(); };
+  });
+
+  document.getElementById('prefNote').value = state.note;
+  document.getElementById('ghTokenInput').value = localStorage.getItem('mb_gh_token') || '';
+}
+
+async function syncConfigToGitHub(token) {
+  const apiUrl = 'https://api.github.com/repos/sleepingcat10309-stack/Morgenblatt/contents/config.json';
+  const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  const getRes = await fetch(apiUrl, { headers });
+  if (!getRes.ok) throw new Error(`GitHub GET ${getRes.status}`);
+  const meta = await getRes.json();
+  const cfg = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, '')))));
+  cfg.preferred_topics = state.topics;
+  cfg.length_mode = state.lengthMode;
+  cfg.user_note_for_next_edition = state.note;
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cfg, null, 2))));
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ message: 'Präferenzen aus der Morgenblatt-App aktualisiert', content: encoded, sha: meta.sha })
+  });
+  if (!putRes.ok) throw new Error(`GitHub PUT ${putRes.status}`);
+}
+
+document.getElementById('prefsBtn').onclick = () => {
+  document.getElementById('prefStatus').textContent = '';
+  renderPrefsModal();
+  document.getElementById('prefsModal').classList.add('open');
+};
+document.getElementById('closePrefs').onclick = () => document.getElementById('prefsModal').classList.remove('open');
+document.getElementById('prefsModal').onclick = () => document.getElementById('prefsModal').classList.remove('open');
+
+document.getElementById('savePrefsBtn').onclick = async () => {
+  state.note = document.getElementById('prefNote').value.trim();
+  const token = document.getElementById('ghTokenInput').value.trim();
+  localStorage.setItem('mb_topics', JSON.stringify(state.topics));
+  localStorage.setItem('mb_length', state.lengthMode);
+  localStorage.setItem('mb_note', state.note);
+  if (token) localStorage.setItem('mb_gh_token', token);
+  const statusEl = document.getElementById('prefStatus');
+  if (token) {
+    statusEl.textContent = 'Synchronisiere mit 05:00-Cloud…';
+    try {
+      await syncConfigToGitHub(token);
+      statusEl.textContent = '✓ Gespeichert & direkt an die 05:00-Uhr-Cloud gesendet!';
+    } catch (err) {
+      statusEl.textContent = `Lokal gespeichert (Cloud-Sync Fehler: ${err.message})`;
+    }
+  } else {
+    statusEl.textContent = '✓ Lokal gespeichert! Für Direkt-Sync in die 05:00-Cloud oben optional ein GitHub-Token eintragen (oder „Auswahl kopieren“).';
+  }
+};
+
+document.getElementById('copyConfigBtn').onclick = () => {
+  const txt = `Morgenblatt-Themen (${state.lengthMode}): ${state.topics.join(', ')}${state.note ? ' | Notiz: ' + state.note : ''}`;
+  navigator.clipboard?.writeText(txt).then(() => {
+    document.getElementById('prefStatus').textContent = '✓ Auswahl in Zwischenablage kopiert!';
+  }).catch(() => {});
+};
+
 function goToPageNumber(num) { state.pageIdx = Math.max(0, num - 1); render(); }
 function openLightbox(src, cap) {
   const img = document.getElementById('lightboxImg');
@@ -527,10 +470,7 @@ function openLightbox(src, cap) {
   document.getElementById('lightboxCap').textContent = cap;
   document.getElementById('lightbox').classList.add('open');
 }
-document.getElementById('lightboxImg').addEventListener('click', e => {
-  e.stopPropagation();
-  e.target.classList.toggle('zoomed');
-});
+document.getElementById('lightboxImg').addEventListener('click', e => { e.stopPropagation(); e.target.classList.toggle('zoomed'); });
 document.getElementById('lightbox').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
 document.getElementById('prevPage').onclick = () => { state.pageIdx--; render(); };
 document.getElementById('nextPage').onclick = () => { state.pageIdx++; render(); };
@@ -540,7 +480,7 @@ document.getElementById('fontDown').onclick = () => { state.fontScale = Math.max
 document.getElementById('themeToggle').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('mb_theme', state.theme); applyPrefs(); };
 
 let touchX = null;
-document.addEventListener('touchstart', e => { if (e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchstart', e => { if (e.touches.length === 1 && !document.getElementById('prefsModal').classList.contains('open')) touchX = e.touches[0].clientX; }, { passive: true });
 document.addEventListener('touchend', e => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX; touchX = null;

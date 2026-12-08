@@ -4,6 +4,33 @@
   "edition_time": "05:00",
   "language": "de",
   "length_mode": "ausfuehrlich",
+  "preferred_topics": [
+    "KI-Fortschritt & Modelle",
+    "KI-Hardware & Chips",
+    "Zukunftstechnologie",
+    "Hardware & Gadgets",
+    "Ökologie & Klima-Tech",
+    "Open Source & GitHub",
+    "Robotik & Automatisierung",
+    "Österreich & Regionales",
+    "Weltwirtschaft & Märkte"
+  ],
+  "available_topics": [
+    "KI-Fortschritt & Modelle",
+    "KI-Hardware & Chips",
+    "Zukunftstechnologie",
+    "Hardware & Gadgets",
+    "Ökologie & Klima-Tech",
+    "Open Source & GitHub",
+    "Software & Dev-Szene",
+    "Robotik & Automatisierung",
+    "Raumfahrt & Wissenschaft",
+    "Cybersecurity & Datenschutz",
+    "Gaming & Grafik-Tech",
+    "Startups & Tech-Wirtschaft",
+    "Österreich & Regionales",
+    "Weltwirtschaft & Märkte"
+  ],
   "editorial_rules": {
     "no_duplicates": true,
     "dedup_window_days": 30,

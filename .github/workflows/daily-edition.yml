@@ -8,14 +8,12 @@ on:
 
 permissions:
   contents: write
-  models: read
 
 jobs:
   generate-edition:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      models: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,8 +25,9 @@ jobs:
 
       - name: Generate Today's Edition
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           FORCE_NEW: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python3 scripts/generate_edition.py
 
@@ -36,5 +35,5 @@ jobs:
         run: |
           git config user.name "Morgenblatt Cloud Bot"
           git config user.email "morgenblatt-bot@users.noreply.github.com"
-          git add public/editions memory
+          git add public/editions memory config.json
           git diff --staged --quiet || (git commit -m "Ausgabe $(date +%Y-%m-%d)" && git push)

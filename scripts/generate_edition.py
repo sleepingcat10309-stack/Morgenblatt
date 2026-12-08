@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Morgenblatt Cloud Generator – Deep Web-Search, Artikel-Reader, Reddit/X/GitHub & kostenlose GitHub Models."""
+"""Morgenblatt Cloud Generator – Deep Web-Search, Präferenzen, Reddit/X/GitHub & kostenloser Cloud-LLM-Generator."""
 import datetime
 import html
 import json
@@ -7,6 +7,7 @@ import os
 import re
 import ssl
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -14,7 +15,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+CONFIG_PATH = ROOT / "config.json"
+CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 COVERED_PATH = ROOT / "memory" / "covered.json"
 DOSSIERS_PATH = ROOT / "memory" / "dossiers.json"
 INDEX_PATH = ROOT / "public" / "editions" / "index.json"
@@ -57,7 +59,6 @@ def first_img(raw_html: str):
 
 
 def web_search_news(query: str, label: str, section: str, limit: int = 6):
-    """Live-Websuche über Google News RSS + DuckDuckGo HTML Fallback."""
     found = []
     try:
         q = urllib.parse.quote_plus(query)
@@ -77,7 +78,6 @@ def web_search_news(query: str, label: str, section: str, limit: int = 6):
                 })
     except Exception:
         pass
-
     if len(found) < 2:
         try:
             q = urllib.parse.quote_plus(query)
@@ -104,7 +104,6 @@ def web_search_news(query: str, label: str, section: str, limit: int = 6):
 
 
 def enrich_article_deep(item: dict):
-    """Öffnet die echte Zielseite (Browser-Modus), liest Artikelabsätze & og:image."""
     url = item.get("url") or ""
     if not url.startswith("http") or any(h in url for h in ["news.google.com", "reddit.com", "github.com"]):
         return
@@ -116,17 +115,16 @@ def enrich_article_deep(item: dict):
                 m = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page, re.I)
             if m:
                 item["image_url"] = html.unescape(m.group(1))
-        # Artikelabsätze extrahieren (ohne Script/Style)
         body = re.sub(r"<(script|style|nav|header|footer)[^>]*>.*?</\1>", " ", page, flags=re.S | re.I)
         paras = [clean(p, 260) for p in re.findall(r"<p[^>]*>(.*?)</p>", body, re.S | re.I)]
         good = [p for p in paras if len(p) > 65][:3]
         if good:
-            item["article_excerpt"] = " ".join(good)[:780]
+            item["article_excerpt"] = " ".join(good)[:750]
     except Exception:
         pass
 
 
-def fetch_all_sources(active_dossiers: list):
+def fetch_all_sources(active_dossiers: list, preferred_topics: list):
     items = []
 
     # 1. Reddit (inkl. echter Bilder & Galerien)
@@ -162,11 +160,19 @@ def fetch_all_sources(active_dossiers: list):
         except Exception:
             pass
 
-    # 2. Live Web-Search für X (Twitter) Tech/KI & Produkt-Launches
+    # 2. Live Web-Search für X (Twitter), Produkt-Launches & Wunsch-Themen (z. B. Ökologie, Zukunftstechnologie)
     items.extend(web_search_news('(x.com OR twitter) AND (AI OR OpenAI OR Anthropic OR Nvidia OR LLM) when:1d', "Web-Suche · X/Tech", "tech", 6))
-    items.extend(web_search_news('(announced OR launches OR released) AND (AI OR hardware OR chip OR smartphone) when:1d', "Web-Suche · Launches", "tech", 5))
+    items.extend(web_search_news('(announced OR launches OR released) AND (AI OR chip OR hardware OR robotics) when:1d', "Web-Suche · Launches", "tech", 5))
+    topic_queries = {
+        "Ökologie & Klima-Tech": ("(climate tech OR clean energy OR battery breakthrough OR ecology) when:2d", "Web-Suche · Ökologie", "tech"),
+        "Zukunftstechnologie": ("(quantum computing OR fusion energy OR biotech OR humanoid robot) when:2d", "Web-Suche · Zukunft", "tech"),
+        "Raumfahrt & Wissenschaft": ("(SpaceX OR NASA OR astronomy OR science breakthrough) when:2d", "Web-Suche · Raumfahrt", "tech"),
+    }
+    for t_name, (q_str, lbl, sec) in topic_queries.items():
+        if t_name in preferred_topics:
+            items.extend(web_search_news(q_str, lbl, sec, 4))
 
-    # 3. Live Web-Search speziell für aktive Update-Dossiers!
+    # 3. Live Web-Search für aktive Update-Dossiers
     for d in active_dossiers[:5]:
         topic_q = re.sub(r"[:–—/]+", " ", d.get("topic", ""))[:65]
         if topic_q:
@@ -211,7 +217,7 @@ def fetch_all_sources(active_dossiers: list):
     except Exception:
         pass
 
-    # 6. RSS / Atom / RDF Feeds (Tech, Österreich, Welt & Wirtschaft)
+    # 6. RSS / Atom / RDF Feeds
     for feed in CONFIG["sources"].get("rss", []):
         try:
             raw = http_get(feed["url"])
@@ -246,7 +252,7 @@ def fetch_all_sources(active_dossiers: list):
         except Exception:
             pass
 
-    # 7. Deep-Read: Top-Artikel wirklich öffnen (Volltext-Auszug + og:image Produktfotos)
+    # 7. Deep-Read: Top-Artikel öffnen (Volltext + og:image Produktfotos)
     deep_candidates = [it for it in items if it.get("source") in ("TechCrunch", "The Verge", "Heise", "Tagesschau Wirtschaft", "OÖN", "ORF News", "Hacker News")][:16]
     for it in deep_candidates:
         enrich_article_deep(it)
@@ -260,46 +266,27 @@ def extract_json(text: str) -> dict:
     return json.loads(json_str)
 
 
-def call_github_models(prompt: str, token: str) -> dict:
-    url = "https://models.github.ai/inference/chat/completions"
-    last_err = None
-    for model in ["openai/gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4o"]:
-        payload = {
-            "model": model,
-            "messages": [
-                {"role": "system", "content": "Du bist Chefredakteur einer modernen deutschsprachigen Tageszeitung. Antworte ausschließlich mit einem einzelnen gültigen JSON-Objekt ohne einleitenden Text."},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.4,
-            "max_tokens": 3900,
-        }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
-                raw = r.read().decode("utf-8", errors="ignore")
-            try:
-                res = json.loads(raw)
-            except Exception as je:
-                raise ValueError(f"Kein JSON ({je}): {raw[:220]!r}")
-            content = res["choices"][0]["message"]["content"]
-            print(f"Generiert mit GitHub Models ({model}, {len(content)} Zeichen)", flush=True)
-            return extract_json(content)
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")[:300]
-            print(f"Modell {model} HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
-            last_err = f"HTTP {e.code}: {err_body}"
-        except Exception as e:
-            print(f"Modell {model} fehlgeschlagen: {e}", file=sys.stderr, flush=True)
-            last_err = e
-    raise RuntimeError(f"GitHub Models fehlgeschlagen: {last_err}")
+def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None) -> dict:
+    headers = {"Content-Type": "application/json", "User-Agent": UA_BROWSER}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    if extra_headers:
+        headers.update(extra_headers)
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt ohne Markdown-Prosa drumherum."},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.4,
+    }
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=200, context=CTX) as r:
+        raw = r.read().decode("utf-8", errors="ignore")
+    res = json.loads(raw)
+    content = res["choices"][0]["message"]["content"]
+    print(f"Generiert mit {url} ({model}, {len(content)} Zeichen)", flush=True)
+    return extract_json(content)
 
 
 def call_gemini(prompt: str, api_key: str) -> dict:
@@ -310,17 +297,48 @@ def call_gemini(prompt: str, api_key: str) -> dict:
         "tools": [{"google_search": {}}],
         "generationConfig": {"temperature": 0.4},
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
         res = json.loads(r.read().decode("utf-8"))
     parts = res["candidates"][0]["content"]["parts"]
     text = "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
     return extract_json(text)
+
+
+def generate_with_best_provider(prompt: str) -> dict:
+    errors = []
+    # 1. Optional konfigurierte kostenlose API-Keys (falls hinterlegt)
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        try:
+            return call_gemini(prompt, os.environ["GEMINI_API_KEY"].strip())
+        except Exception as e:
+            errors.append(f"Gemini: {e}")
+
+    if os.environ.get("GROQ_API_KEY", "").strip():
+        try:
+            return call_openai_compat("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", prompt, os.environ["GROQ_API_KEY"].strip())
+        except Exception as e:
+            errors.append(f"Groq: {e}")
+
+    if os.environ.get("OPENROUTER_API_KEY", "").strip():
+        try:
+            return call_openai_compat("https://openrouter.ai/api/v1/chat/completions", "openrouter/free", prompt, os.environ["OPENROUTER_API_KEY"].strip(), {"HTTP-Referer": "https://sleepingcat10309-stack.github.io/Morgenblatt/"})
+        except Exception as e:
+            errors.append(f"OpenRouter: {e}")
+
+    # 2. Live-verifizierter Zero-Key-Cloud-Generator (Pollinations OpenAI-kompatibel – kein API-Key nötig!)
+    for model in ["openai", "openai-large", "mistral"]:
+        try:
+            return call_openai_compat("https://text.pollinations.ai/openai", model, prompt)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="ignore")[:220]
+            print(f"Pollinations ({model}) HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
+            errors.append(f"Pollinations/{model} HTTP {e.code}")
+        except Exception as e:
+            print(f"Pollinations ({model}) Fehler: {e}", file=sys.stderr, flush=True)
+            errors.append(f"Pollinations/{model}: {e}")
+
+    raise RuntimeError("Alle Cloud-LLM-Provider fehlgeschlagen: " + " | ".join(errors))
 
 
 def download_image(url: str, dest: Path) -> bool:
@@ -336,12 +354,6 @@ def download_image(url: str, dest: Path) -> bool:
 
 
 def main():
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not gemini_key and not gh_token:
-        print("FEHLER: Weder GITHUB_TOKEN noch GEMINI_API_KEY vorhanden!", file=sys.stderr)
-        sys.exit(1)
-
     now = datetime.datetime.now(ZoneInfo("Europe/Vienna"))
     today = now.strftime("%Y-%m-%d")
     edition_id = today
@@ -354,49 +366,56 @@ def main():
                 suffix += 1
             edition_id = f"{today}-{suffix}"
         else:
-            print(f"Ausgabe für {today} existiert bereits – überspringe.")
+            print(f"Ausgabe für {today} existiert bereits – überspringe.", flush=True)
             return
 
     next_num = (max((e.get("edition_number", 0) for e in index.get("editions", [])), default=0)) + 1
     covered = json.loads(COVERED_PATH.read_text(encoding="utf-8"))
     dossiers = json.loads(DOSSIERS_PATH.read_text(encoding="utf-8"))
     active_dossiers = [d for d in dossiers.get("dossiers", []) if d.get("status") != "concluded"]
+    preferred_topics = CONFIG.get("preferred_topics", [])
+    length_mode = CONFIG.get("length_mode", "ausfuehrlich")
+    user_note = CONFIG.get("user_note_for_next_edition", "").strip()
 
-    raw_items = fetch_all_sources(active_dossiers)
+    raw_items = fetch_all_sources(active_dossiers, preferred_topics)
     enriched_count = sum(1 for i in raw_items if i.get("article_excerpt"))
     img_count = sum(1 for i in raw_items if i.get("image_url"))
-    print(f"Gesammelt: {len(raw_items)} Meldungen ({enriched_count} tief gelesen, {img_count} mit Bild)")
+    print(f"Gesammelt: {len(raw_items)} Meldungen ({enriched_count} tief gelesen, {img_count} mit Bild)", flush=True)
 
     by_sec = {"tech": [], "updates": [], "oesterreich": [], "welt_wirtschaft": []}
     for it in raw_items:
-        # Kompakte Kopie für das 8k-Token-Fenster von GitHub Models
         compact = {
             "source": it.get("source"),
             "section": it.get("section"),
             "title": it.get("title"),
-            "info": (it.get("article_excerpt") or it.get("summary") or "")[:300],
+            "info": (it.get("article_excerpt") or it.get("summary") or "")[:320],
             "url": it.get("url"),
             "image_url": it.get("image_url"),
         }
         by_sec.setdefault(it.get("section", "tech"), []).append(compact)
-    curated_raw = by_sec["tech"][:18] + by_sec["updates"][:6] + by_sec["oesterreich"][:6] + by_sec["welt_wirtschaft"][:7]
+    curated_raw = by_sec["tech"][:22] + by_sec["updates"][:6] + by_sec["oesterreich"][:6] + by_sec["welt_wirtschaft"][:7]
 
     prompt = f"""Erstelle Ausgabe Nr. {next_num} der deutschsprachigen Tageszeitung „Morgenblatt“ (Datum {today}).
 
+LESER-PRÄFERENZEN (BESONDERS PRIORISIEREN!):
+- Gewünschte Themen: {json.dumps(preferred_topics, ensure_ascii=False)}
+- Gewünschte Länge: {length_mode}
+- Redaktions-Notiz vom Leser: {user_note or "Keine"}
+
 REGELN (STRENG EINHALTEN):
-1. Sprache: Deutsch, seriöser moderner Zeitungsstil, ausführlich und fundiert (2-3 gehaltvolle Absätze pro Artikel – nutze die gelieferten article_excerpt-Details!).
+1. Sprache: Deutsch, seriöser moderner Zeitungsstil, fundiert (2-3 Absätze pro Artikel – nutze die gelieferten info-Details!).
 2. KEINE DUPLIKATE: Wiederhole NICHTS aus 'BEREITS BERICHTET', außer es gibt eine wirklich neue Entwicklung für die Updates-Seite!
 3. REIHENFOLGE DER SEITEN:
-   - Seite 1 (front_page.toc): Themenweiser mit Seitenzahlen – besondere Highlights NUR über "underlined": true markieren (kein "HIGHLIGHT"-Text!).
-   - Seiten 2-3 (section: "tech"): Tech mit höchster Priorität auf Reddit, X/Twitter, GitHub, Produkt-Launches, KI, Hardware.
-   - Seite 4 (section: "updates"): Updates & Dossiers – nur echte neue Entwicklungen zu laufenden Themen + 1 Satz "recap", status: "active" oder "concluded".
+   - Seite 1 (front_page.toc): Themenweiser mit Seitenzahlen – besondere Highlights NUR über "underlined": true markieren (kein "HIGHLIGHT"-Wort!).
+   - Seiten 2-3 (section: "tech"): Tech mit höchster Priorität auf Reddit, X/Twitter, GitHub & den gewählten Wunsch-Themen.
+   - Seite 4 (section: "updates"): Updates & Dossiers – nur echte neue Entwicklungen + 1 Satz "recap", status: "active" oder "concluded".
    - Seite 5 (section: "oesterreich"): Österreich.
    - Seite 6 (section: "welt_wirtschaft"): Welt & Wirtschaft (Fokus Wirtschaft & Märkte).
 4. SPANNUNGSBOGEN: Verteile die coolsten/besten Themen gleichmäßig über die Seiten – nicht alle direkt hintereinander!
 5. BILDER: Übernimm echte image_url aus den Rohdaten (z. B. Reddit-Bilder, Produktfotos, GitHub-Previews, Pressefotos) als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Ohne echtes Bild einfach "image" weglassen.
 
 BEREITS BERICHTET (NICHT WIEDERHOLEN):
-{json.dumps(covered.get("items", [])[-60:], ensure_ascii=False)}
+{json.dumps(covered.get("items", [])[-55:], ensure_ascii=False)}
 
 LAUFENDE DOSSIERS:
 {json.dumps(dossiers.get("dossiers", []), ensure_ascii=False)}
@@ -439,7 +458,7 @@ Gib AUSSCHLIESSLICH dieses JSON-Format zurück:
   "updated_dossiers": [{{"dossier_id": "...", "topic": "...", "status": "active", "last_updated": "{today}", "summary": "..."}}]
 }}"""
 
-    result = call_gemini(prompt, gemini_key) if gemini_key else call_github_models(prompt, gh_token)
+    result = generate_with_best_provider(prompt)
     edition = result["edition"]
     edition["date"] = edition_id
     ed_dir = ROOT / "public" / "editions" / edition_id
@@ -476,7 +495,11 @@ Gib AUSSCHLIESSLICH dieses JSON-Format zurück:
         dossiers["dossiers"] = list(by_id.values())
         DOSSIERS_PATH.write_text(json.dumps(dossiers, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"Ausgabe Nr. {next_num} ({edition_id}) erfolgreich erstellt!")
+    if user_note:
+        CONFIG["user_note_for_next_edition"] = ""
+        CONFIG_PATH.write_text(json.dumps(CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"Ausgabe Nr. {next_num} ({edition_id}) erfolgreich erstellt!", flush=True)
 
 
 if __name__ == "__main__":
