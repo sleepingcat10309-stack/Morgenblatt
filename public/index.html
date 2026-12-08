@@ -323,7 +323,9 @@
 <body>
   <div class="topbar">
     <div class="topbar-group">
+      <button class="btn" id="yesterdayBtn" style="display:none;" title="Vorherige Ausgabe">‹ Gestern</button>
       <select id="editionSelect" class="btn" aria-label="Ausgabe wählen"></select>
+      <span id="offlineBadge" style="font-size:11px;color:var(--status-active);display:none;">Offline ✓</span>
     </div>
     <div class="topbar-group">
       <button class="btn" id="fontDown" title="Schrift kleiner">A-</button>
@@ -397,16 +399,28 @@ async function loadEdition(date) {
   state.pageIdx = 0;
   document.getElementById('editionSelect').value = date;
   state.edition = await fetchJsonCached(`./editions/${date}/edition.json`, `mb_ed_${date}`);
+  const idx = (state.index?.editions || []).findIndex(e => e.date === date);
+  const yBtn = document.getElementById('yesterdayBtn');
+  if (idx >= 0 && idx + 1 < state.index.editions.length) {
+    yBtn.style.display = 'inline-block';
+    yBtn.onclick = () => loadEdition(state.index.editions[idx + 1].date);
+  } else {
+    yBtn.style.display = 'none';
+  }
   render();
   // Alle Bilder der Ausgabe direkt im Hintergrund für Offline-Lesen zwischenspeichern
+  const badge = document.getElementById('offlineBadge');
+  badge.style.display = 'none';
+  const imgTasks = [];
   if (state.edition?.pages) {
     for (const pg of state.edition.pages) {
       for (const a of (pg.articles || [])) {
         const u = a.image ? imgSrc(a.image) : '';
-        if (u) fetch(u).catch(() => {});
+        if (u) imgTasks.push(fetch(u).catch(() => {}));
       }
     }
   }
+  Promise.all(imgTasks).then(() => { badge.style.display = 'inline'; });
 }
 
 function imgSrc(img) {

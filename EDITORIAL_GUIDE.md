@@ -3,7 +3,9 @@
 ## Ablauf pro Ausgabe
 1. **Rohdaten sammeln (0 Tokens):**
    `powershell -ExecutionPolicy Bypass -File c:\Antigravity\morgenblatt\scripts\fetch-sources.ps1`
-   Ergebnis liegt in `staging/latest_raw.json`.
+   Ergebnis liegt in `staging/latest_raw.json` (inkl. **Reddit Top-Posts + Reddit-Bildern**, GitHub, Hacker News, Heise, The Verge, TechCrunch, ORF, OÖN, Handelsblatt, Tagesschau).
+   **Pflicht-Ergänzung für X (Twitter) & virale Reddit-Diskussionen:**
+   Führe zusätzlich 2–3 kurze `search_web`-Abfragen nach den wichtigsten **X (Twitter)-Tech/KI-Diskussionen und Ankündigungen der letzten 24 Stunden** aus (z. B. `site:x.com AI OR LLM OR OpenAI OR Nvidia OR launch today` / aktuelle virale X-Tech-Threads). **Reddit und X haben höchste Priorität** im Tech-Teil!
 2. **Konfig & Gedächtnis laden:**
    - `config.json` (Ressorts, Länge, `user_note_for_next_edition`)
    - `memory/covered.json` (bereits berichtete Artikel/Fakten → **keine Duplikate!**)

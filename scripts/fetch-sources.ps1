@@ -6,8 +6,18 @@ $Config = Get-Content (Join-Path $Root "config.json") -Raw -Encoding UTF8 | Conv
 $StagingDir = Join-Path $Root "staging"
 if (-not (Test-Path $StagingDir)) { New-Item -ItemType Directory -Path $StagingDir | Out-Null }
 
-$Headers = @{ "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Morgenblatt/1.0" }
+$RedditHeaders = @{ "User-Agent" = "windows:morgenblatt.digest:v1.0"; "Accept" = "application/json" }
+$WebHeaders    = @{ "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Morgenblatt/1.0" }
 $Items = New-Object System.Collections.ArrayList
+
+function Get-XmlText($Node) {
+    if ($null -eq $Node) { return "" }
+    if ($Node -is [string]) { return $Node }
+    if ($Node.InnerText) { return [string]$Node.InnerText }
+    if ($Node.'#cdata-section') { return [string]$Node.'#cdata-section' }
+    if ($Node.'#text') { return [string]$Node.'#text' }
+    return [string]$Node
+}
 
 function Clean-Text([string]$Text) {
     if ([string]::IsNullOrWhiteSpace($Text)) { return "" }
@@ -23,17 +33,14 @@ function Extract-FirstImg([string]$Html) {
     $decoded = [System.Net.WebUtility]::HtmlDecode($Html)
     $m = [regex]::Match($decoded, '<img[^>]+src="([^"]+)"', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
     if ($m.Success) { return $m.Groups[1].Value }
-    $m2 = [regex]::Match($decoded, 'https://i\.redd\.it/[a-zA-Z0-9]+\.(jpg|jpeg|png|webp)', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
-    if ($m2.Success) { return $m2.Value }
     return $null
 }
 
-# 1. Reddit (JSON mit Fallback auf Atom RSS)
+# 1. Reddit über old.reddit.com JSON (inkl. Einzelbilder & Galerien)
 foreach ($sub in $Config.sources.reddit) {
-    $got = 0
     try {
-        $url = "https://www.reddit.com/r/$($sub.subreddit)/top.json?t=day&limit=$($sub.limit)&raw_json=1"
-        $res = Invoke-RestMethod -Uri $url -Headers $Headers -TimeoutSec 10
+        $url = "https://old.reddit.com/r/$($sub.subreddit)/top.json?t=day&limit=$($sub.limit)&raw_json=1"
+        $res = Invoke-RestMethod -Uri $url -Headers $RedditHeaders -TimeoutSec 12
         foreach ($child in $res.data.children) {
             $p = $child.data
             if ($p.stickied) { continue }
@@ -42,6 +49,11 @@ foreach ($sub in $Config.sources.reddit) {
                 $img = $p.url_overridden_by_dest
             } elseif ($p.preview -and $p.preview.images -and $p.preview.images.Count -gt 0) {
                 $img = $p.preview.images[0].source.url
+            } elseif ($p.media_metadata) {
+                $firstKey = ($p.media_metadata.PSObject.Properties | Select-Object -First 1).Name
+                if ($firstKey -and $p.media_metadata.$firstKey.s.u) {
+                    $img = $p.media_metadata.$firstKey.s.u
+                }
             }
             [void]$Items.Add([ordered]@{
                 source    = "Reddit r/$($sub.subreddit)"
@@ -54,38 +66,16 @@ foreach ($sub in $Config.sources.reddit) {
                 score     = $p.score
                 comments  = $p.num_comments
             })
-            $got++
         }
+        Start-Sleep -Milliseconds 350
     } catch { }
-
-    if ($got -eq 0) {
-        try {
-            $rssUrl = "https://www.reddit.com/r/$($sub.subreddit)/top/.rss?t=day"
-            $resp = Invoke-WebRequest -Uri $rssUrl -Headers $Headers -TimeoutSec 10 -UseBasicParsing
-            [xml]$xml = $resp.Content
-            $entries = @($xml.feed.entry) | Select-Object -First $sub.limit
-            foreach ($e in $entries) {
-                $rawContent = if ($e.content.'#text') { [string]$e.content.'#text' } else { [string]$e.content }
-                $link = if ($e.link.href) { [string]$e.link.href } else { [string]$e.link }
-                [void]$Items.Add([ordered]@{
-                    source    = "Reddit r/$($sub.subreddit)"
-                    section   = $sub.section
-                    title     = Clean-Text ([string]$e.title)
-                    summary   = Clean-Text $rawContent
-                    url       = $link
-                    image_url = Extract-FirstImg $rawContent
-                    pub_date  = [string]$e.updated
-                })
-            }
-        } catch { }
-    }
 }
 
 # 2. GitHub (Aktuelle stark wachsende Repos + OpenGraph-Bild)
 try {
     $since = (Get-Date).AddDays(-[int]$Config.sources.github_trending_days).ToString("yyyy-MM-dd")
     $ghUrl = "https://api.github.com/search/repositories?q=created:>$since&sort=stars&order=desc&per_page=$($Config.sources.github_limit)"
-    $gh = Invoke-RestMethod -Uri $ghUrl -Headers $Headers -TimeoutSec 12
+    $gh = Invoke-RestMethod -Uri $ghUrl -Headers $WebHeaders -TimeoutSec 12
     foreach ($repo in $gh.items) {
         [void]$Items.Add([ordered]@{
             source    = "GitHub"
@@ -122,10 +112,10 @@ try {
     }
 } catch { }
 
-# 4. RSS / Atom / RDF (inkl. ORF News)
+# 4. RSS / Atom / RDF (inkl. sauberer CDATA-Auslesung für Heise, OÖN, Handelsblatt, ORF)
 foreach ($feed in $Config.sources.rss) {
     try {
-        $resp = Invoke-WebRequest -Uri $feed.url -Headers $Headers -TimeoutSec 12 -UseBasicParsing
+        $resp = Invoke-WebRequest -Uri $feed.url -Headers $WebHeaders -TimeoutSec 12 -UseBasicParsing
         [xml]$xml = $resp.Content
         if ($xml.rss -and $xml.rss.channel.item) {
             $entries = @($xml.rss.channel.item) | Select-Object -First $feed.limit
@@ -134,15 +124,15 @@ foreach ($feed in $Config.sources.rss) {
                 if ($e.enclosure -and $e.enclosure.url) { $img = $e.enclosure.url }
                 elseif ($e.content -and $e.content.url) { $img = $e.content.url }
                 elseif ($e.thumbnail -and $e.thumbnail.url) { $img = $e.thumbnail.url }
-                else { $img = Extract-FirstImg ([string]$e.description) }
+                else { $img = Extract-FirstImg (Get-XmlText $e.description) }
                 [void]$Items.Add([ordered]@{
                     source    = $feed.name
                     section   = $feed.section
-                    title     = Clean-Text ([string]$e.title)
-                    summary   = Clean-Text ([string]$e.description)
-                    url       = [string]$e.link
+                    title     = Clean-Text (Get-XmlText $e.title)
+                    summary   = Clean-Text (Get-XmlText $e.description)
+                    url       = (Get-XmlText $e.link)
                     image_url = $img
-                    pub_date  = [string]$e.pubDate
+                    pub_date  = (Get-XmlText $e.pubDate)
                 })
             }
         } elseif ($xml.RDF -and $xml.RDF.item) {
@@ -151,11 +141,11 @@ foreach ($feed in $Config.sources.rss) {
                 [void]$Items.Add([ordered]@{
                     source    = $feed.name
                     section   = $feed.section
-                    title     = Clean-Text ([string]$e.title)
-                    summary   = Clean-Text ([string]$e.description)
-                    url       = [string]$e.link
+                    title     = Clean-Text (Get-XmlText $e.title)
+                    summary   = Clean-Text (Get-XmlText $e.description)
+                    url       = (Get-XmlText $e.link)
                     image_url = $null
-                    pub_date  = [string]$e.date
+                    pub_date  = (Get-XmlText $e.date)
                 })
             }
         } elseif ($xml.feed -and $xml.feed.entry) {
@@ -164,17 +154,16 @@ foreach ($feed in $Config.sources.rss) {
                 $link = ""
                 if ($e.link -is [System.Array]) { $link = ($e.link | Select-Object -First 1).href }
                 elseif ($e.link.href) { $link = $e.link.href }
-                else { $link = [string]$e.link }
-                $rawSum = if ($e.summary.'#text') { [string]$e.summary.'#text' } elseif ($e.content.'#text') { [string]$e.content.'#text' } else { [string]$e.summary }
-                $titleText = if ($e.title.'#text') { [string]$e.title.'#text' } else { [string]$e.title }
+                else { $link = Get-XmlText $e.link }
+                $rawSum = if ($e.summary) { Get-XmlText $e.summary } else { Get-XmlText $e.content }
                 [void]$Items.Add([ordered]@{
                     source    = $feed.name
                     section   = $feed.section
-                    title     = Clean-Text $titleText
+                    title     = Clean-Text (Get-XmlText $e.title)
                     summary   = Clean-Text $rawSum
                     url       = $link
                     image_url = Extract-FirstImg $rawSum
-                    pub_date  = [string]$e.updated
+                    pub_date  = (Get-XmlText $e.updated)
                 })
             }
         }
