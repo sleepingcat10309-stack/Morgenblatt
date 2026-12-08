@@ -27,3 +27,6 @@
    - `public/editions/index.json` aktualisieren (`latest` + neuen Eintrag oben anfügen).
    - Neue Fakten in `memory/covered.json` und Änderungen in `memory/dossiers.json` eintragen.
    - Falls `user_note_for_next_edition` gesetzt war, danach wieder leeren.
+6. **In den Online-Briefkasten pushen:**
+   `cd c:\Antigravity\morgenblatt; git add .; git commit -m "Ausgabe YYYY-MM-DD"; git push`
+   GitHub Actions deployt die neue Ausgabe in ~30 Sekunden automatisch auf `https://sleepingcat10309-stack.github.io/Morgenblatt/`.
