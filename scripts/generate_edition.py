@@ -7,6 +7,7 @@ import os
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -263,10 +264,16 @@ def fetch_all_sources(active_dossiers: list, preferred_topics: list):
 def extract_json(text: str) -> dict:
     m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
     json_str = m.group(1) if m else text[text.find("{"):text.rfind("}") + 1]
-    return json.loads(json_str)
+    try:
+        return json.loads(json_str)
+    except json.JSONDecodeError:
+        # Sanfte Reparatur: Steuerzeichen & trailing commas entfernen
+        fixed = re.sub(r"[\x00-\x1f]+", " ", json_str)
+        fixed = re.sub(r",\s*([}\]])", r"\1", fixed)
+        return json.loads(fixed)
 
 
-def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None, max_tokens: int = 3500) -> dict:
+def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", extra_headers: dict = None, max_tokens: int = 3500, json_mode: bool = False) -> dict:
     headers = {"Content-Type": "application/json", "User-Agent": UA_BROWSER}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -275,12 +282,14 @@ def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", ext
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt ohne Text davor oder danach."},
+            {"role": "system", "content": "Du bist Chefredakteur der modernen deutschsprachigen Tageszeitung Morgenblatt. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt. Verwende innerhalb deutscher Texte nur typografische Anführungszeichen „…“ statt ASCII-Quotes."},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.4,
         "max_tokens": max_tokens,
     }
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
         raw = r.read().decode("utf-8", errors="ignore")
@@ -292,7 +301,11 @@ def call_openai_compat(url: str, model: str, prompt: str, api_key: str = "", ext
     return extract_json(content)
 
 
+_LAST_POLLINATIONS_CALL = 0.0
+
+
 def call_llm(prompt: str) -> dict:
+    global _LAST_POLLINATIONS_CALL
     # Sicherheitsgrenze: jeder Prompt bleibt garantiert unter 13.000 Zeichen (für Pollinations 16k-Limit inkl. System-Prompt!)
     if len(prompt) > 12800:
         prompt = prompt[:12700] + "\nGib das JSON jetzt zurück."
@@ -313,21 +326,33 @@ def call_llm(prompt: str) -> dict:
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
         try:
-            return call_openai_compat("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", prompt, groq_key, max_tokens=4000)
+            return call_openai_compat("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile", prompt, groq_key, max_tokens=4000, json_mode=True)
         except Exception as e:
             errors.append(f"Groq: {e}")
 
-    # 3. Zero-Key Pollinations (live verifiziert – kein API-Key nötig, max 16k Zeichen pro Call!)
-    for m in ["openai", "mistral"]:
+    # 3. Zero-Key Pollinations (live verifiziert – JSON-Mode + automatische 48s Cooldown-Pause)
+    for attempt in range(2):
+        wait_s = 48.0 - (time.time() - _LAST_POLLINATIONS_CALL)
+        if _LAST_POLLINATIONS_CALL > 0 and wait_s > 0:
+            print(f"Warte {int(wait_s) + 1}s wegen Pollinations Free-Cooldown...", flush=True)
+            time.sleep(wait_s + 1)
         try:
-            return call_openai_compat("https://text.pollinations.ai/openai", m, prompt, max_tokens=3500)
+            _LAST_POLLINATIONS_CALL = time.time()
+            return call_openai_compat("https://text.pollinations.ai/openai", "openai", prompt, max_tokens=3500, json_mode=True)
         except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")[:220]
-            print(f"Pollinations ({m}) HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
-            errors.append(f"Pollinations/{m} HTTP {e.code}")
+            err_body = e.read().decode("utf-8", errors="ignore")[:260]
+            print(f"Pollinations (Versuch {attempt+1}) HTTP {e.code}: {err_body}", file=sys.stderr, flush=True)
+            m_wait = re.search(r"Retry after (\d+)s", err_body)
+            if e.code in (402, 429) and attempt == 0:
+                delay = int(m_wait.group(1)) + 3 if m_wait else 48
+                print(f"Cooldown erkannt – warte {delay}s und versuche nochmal...", flush=True)
+                time.sleep(delay)
+                _LAST_POLLINATIONS_CALL = 0.0
+                continue
+            errors.append(f"Pollinations HTTP {e.code}")
         except Exception as e:
-            print(f"Pollinations ({m}) Fehler: {e}", file=sys.stderr, flush=True)
-            errors.append(f"Pollinations/{m}: {e}")
+            print(f"Pollinations (Versuch {attempt+1}) Fehler: {e}", file=sys.stderr, flush=True)
+            errors.append(f"Pollinations: {e}")
 
     raise RuntimeError("Alle Cloud-LLM-Provider fehlgeschlagen: " + " | ".join(errors))
 
