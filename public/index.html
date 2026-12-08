@@ -202,11 +202,16 @@
       <div class="pref-label">Notiz an die Redaktion (für die nächste Ausgabe)</div>
       <input type="text" id="prefNote" class="pref-input" placeholder="z. B. Morgen besonders auf neue Robotik- oder Nvidia-News achten..." />
 
-      <div class="pref-label">Optional: Direkt-Sync zur 05:00-Cloud (GitHub Token)</div>
-      <input type="password" id="ghTokenInput" class="pref-input" placeholder="Optional: GitHub Personal Access Token (bleibt nur lokal auf deinem Handy)" />
+      <div class="pref-label">Direkt-Steuerung für die 05:00-Cloud (GitHub Token)</div>
+      <input type="password" id="ghTokenInput" class="pref-input" placeholder="GitHub Token (bleibt nur lokal auf deinem Handy)" />
+      <div style="font-size:11.5px;color:var(--ink-muted);margin-top:5px;">
+        Einmalig kostenlos holen (Rechte schon vorausgewählt):
+        <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=Morgenblatt+App" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline;">Token auf GitHub erstellen ↗</a>
+      </div>
 
       <div class="pref-actions">
         <button class="btn btn-primary" id="savePrefsBtn">Speichern</button>
+        <button class="btn" id="runCloudBtn" style="border:1px solid var(--accent);color:var(--accent);font-weight:600;">⚡ Neue Ausgabe jetzt erzeugen</button>
         <button class="btn" id="copyConfigBtn" style="border:1px solid var(--rule-strong);">Auswahl kopieren</button>
       </div>
       <div class="pref-status" id="prefStatus"></div>
@@ -452,6 +457,36 @@ document.getElementById('savePrefsBtn').onclick = async () => {
     }
   } else {
     statusEl.textContent = '✓ Lokal gespeichert! Für Direkt-Sync in die 05:00-Cloud oben optional ein GitHub-Token eintragen (oder „Auswahl kopieren“).';
+  }
+};
+
+document.getElementById('runCloudBtn').onclick = async () => {
+  const token = document.getElementById('ghTokenInput').value.trim() || localStorage.getItem('mb_gh_token') || '';
+  const statusEl = document.getElementById('prefStatus');
+  if (!token) {
+    statusEl.textContent = 'Bitte zuerst oben einmal dein GitHub-Token einfügen (Link direkt darunter) – dann startet der Cloud-Run mit 1 Tipp!';
+    return;
+  }
+  localStorage.setItem('mb_gh_token', token);
+  state.note = document.getElementById('prefNote').value.trim();
+  localStorage.setItem('mb_topics', JSON.stringify(state.topics));
+  localStorage.setItem('mb_length', state.lengthMode);
+  localStorage.setItem('mb_note', state.note);
+  statusEl.textContent = 'Synchronisiere Themen & starte Cloud-Redaktion…';
+  try {
+    try { await syncConfigToGitHub(token); } catch {}
+    const res = await fetch('https://api.github.com/repos/sleepingcat10309-stack/Morgenblatt/actions/workflows/daily-edition.yml/dispatches', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main' })
+    });
+    if (res.status === 204 || res.ok) {
+      statusEl.textContent = '✓ Cloud-Redaktion läuft! In ca. 2–3 Minuten einfach in der App nach unten ziehen zum Aktualisieren.';
+    } else {
+      statusEl.textContent = `Fehler (${res.status}): Prüfe ob dein Token die Rechte "repo" & "workflow" hat.`;
+    }
+  } catch (err) {
+    statusEl.textContent = `Netzwerkfehler: ${err.message}`;
   }
 };
 
