@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Morgenblatt Cloud Generator – läuft jeden Morgen um 05:00 Uhr auf GitHub Actions (auch wenn der PC aus ist)."""
+import datetime
+import html
+import json
+import os
+import re
+import ssl
+import sys
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+COVERED_PATH = ROOT / "memory" / "covered.json"
+DOSSIERS_PATH = ROOT / "memory" / "dossiers.json"
+INDEX_PATH = ROOT / "public" / "editions" / "index.json"
+
+UA_WEB = "Mozilla/5.0 (X11; Linux x86_64) MorgenblattCloud/1.0"
+UA_REDDIT = "linux:morgenblatt.cloud:v1.0"
+CTX = ssl.create_default_context()
+
+
+def http_get(url: str, ua: str = UA_WEB, timeout: int = 12) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+        return r.read()
+
+
+def clean(text: str, limit: int = 380) -> str:
+    if not text:
+        return ""
+    t = html.unescape(str(text))
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return (t[:limit] + "...") if len(t) > limit else t
+
+
+def first_img(raw_html: str):
+    if not raw_html:
+        return None
+    m = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', html.unescape(raw_html), re.I)
+    return m.group(1) if m else None
+
+
+def fetch_all_sources():
+    items = []
+    # 1. Reddit (inkl. echter Bilder & Galerien)
+    for sub in CONFIG["sources"].get("reddit", []):
+        try:
+            url = f"https://old.reddit.com/r/{sub['subreddit']}/top.json?t=day&limit={sub['limit']}&raw_json=1"
+            data = json.loads(http_get(url, ua=UA_REDDIT).decode("utf-8", errors="ignore"))
+            for ch in data.get("data", {}).get("children", []):
+                p = ch.get("data", {})
+                if p.get("stickied"):
+                    continue
+                img = None
+                dest = p.get("url_overridden_by_dest") or ""
+                if re.search(r"\.(jpg|jpeg|png|webp)(\?.*)?$", dest, re.I):
+                    img = dest
+                elif p.get("preview", {}).get("images"):
+                    img = p["preview"]["images"][0]["source"].get("url")
+                elif isinstance(p.get("media_metadata"), dict):
+                    for v in p["media_metadata"].values():
+                        u = (v.get("s") or {}).get("u")
+                        if u:
+                            img = u
+                            break
+                items.append({
+                    "source": f"Reddit r/{sub['subreddit']}",
+                    "section": sub["section"],
+                    "title": clean(p.get("title", ""), 220),
+                    "summary": clean(p.get("selftext", ""), 300),
+                    "url": "https://www.reddit.com" + p.get("permalink", ""),
+                    "image_url": img,
+                    "score": p.get("score", 0),
+                })
+        except Exception:
+            pass
+
+    # 2. GitHub Trending
+    try:
+        since = (datetime.date.today() - datetime.timedelta(days=CONFIG["sources"].get("github_trending_days", 7))).isoformat()
+        gh_url = f"https://api.github.com/search/repositories?q=created:>{since}&sort=stars&order=desc&per_page={CONFIG['sources'].get('github_limit', 10)}"
+        gh = json.loads(http_get(gh_url).decode("utf-8", errors="ignore"))
+        for r in gh.get("items", []):
+            items.append({
+                "source": "GitHub",
+                "section": "tech",
+                "title": f"{r['full_name']} ({r['stargazers_count']} Stars)",
+                "summary": clean(r.get("description") or "", 260),
+                "url": r["html_url"],
+                "image_url": f"https://opengraph.githubassets.com/1/{r['full_name']}",
+                "score": r["stargazers_count"],
+            })
+    except Exception:
+        pass
+
+    # 3. Hacker News
+    try:
+        ids = json.loads(http_get("https://hacker-news.firebaseio.com/v0/topstories.json").decode("utf-8"))[:CONFIG["sources"].get("hackernews_limit", 12)]
+        for hid in ids:
+            try:
+                st = json.loads(http_get(f"https://hacker-news.firebaseio.com/v0/item/{hid}.json", timeout=6).decode("utf-8"))
+                if st and st.get("title"):
+                    items.append({
+                        "source": "Hacker News",
+                        "section": "tech",
+                        "title": clean(st["title"], 220),
+                        "summary": "",
+                        "url": st.get("url") or f"https://news.ycombinator.com/item?id={hid}",
+                        "image_url": None,
+                        "score": st.get("score", 0),
+                    })
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    # 4. RSS / Atom / RDF Feeds
+    for feed in CONFIG["sources"].get("rss", []):
+        try:
+            raw = http_get(feed["url"])
+            root = ET.fromstring(raw)
+            entries = root.findall(".//item") or root.findall(".//{http://purl.org/rss/1.0/}item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+            for e in entries[:feed.get("limit", 8)]:
+                def txt(tags):
+                    for t in tags:
+                        el = e.find(t)
+                        if el is not None and (el.text or el.attrib.get("href")):
+                            return el.text or el.attrib.get("href")
+                    return ""
+                title = txt(["title", "{http://purl.org/rss/1.0/}title", "{http://www.w3.org/2005/Atom}title"])
+                desc = txt(["description", "{http://purl.org/rss/1.0/}description", "{http://www.w3.org/2005/Atom}summary", "{http://www.w3.org/2005/Atom}content"])
+                link = txt(["link", "{http://purl.org/rss/1.0/}link", "{http://www.w3.org/2005/Atom}link"])
+                img = None
+                for tag in ["enclosure", "{http://search.yahoo.com/mrss/}content", "{http://search.yahoo.com/mrss/}thumbnail"]:
+                    el = e.find(tag)
+                    if el is not None and el.attrib.get("url"):
+                        img = el.attrib["url"]
+                        break
+                if not img:
+                    img = first_img(desc)
+                items.append({
+                    "source": feed["name"],
+                    "section": feed["section"],
+                    "title": clean(title, 220),
+                    "summary": clean(desc, 300),
+                    "url": link.strip(),
+                    "image_url": img,
+                })
+        except Exception:
+            pass
+
+    return items
+
+
+def call_gemini(prompt: str, api_key: str) -> dict:
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "tools": [{"google_search": {}}],
+        "generationConfig": {"temperature": 0.4},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=180, context=CTX) as r:
+        res = json.loads(r.read().decode("utf-8"))
+    parts = res["candidates"][0]["content"]["parts"]
+    text = "\n".join(p.get("text", "") for p in parts if "text" in p).strip()
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
+    json_str = m.group(1) if m else text[text.find("{"):text.rfind("}") + 1]
+    return json.loads(json_str)
+
+
+def download_image(url: str, dest: Path) -> bool:
+    try:
+        data = http_get(url, timeout=12)
+        if len(data) < 1500:
+            return False
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        return True
+    except Exception:
+        return False
+
+
+def main():
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("FEHLER: GEMINI_API_KEY Secret fehlt in GitHub Repository Settings!", file=sys.stderr)
+        sys.exit(1)
+
+    now = datetime.datetime.now(ZoneInfo("Europe/Vienna"))
+    today = now.strftime("%Y-%m-%d")
+    index = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    if any(e["date"] == today for e in index.get("editions", [])):
+        print(f"Ausgabe für {today} existiert bereits – überspringe.")
+        return
+
+    next_num = (max((e.get("edition_number", 0) for e in index.get("editions", [])), default=0)) + 1
+    covered = json.loads(COVERED_PATH.read_text(encoding="utf-8"))
+    dossiers = json.loads(DOSSIERS_PATH.read_text(encoding="utf-8"))
+    raw_items = fetch_all_sources()
+    print(f"Gesammelt: {len(raw_items)} Rohmeldungen")
+
+    prompt = f"""Du bist Chefredakteur der täglichen deutschsprachigen Morgenzeitung „Morgenblatt“ (Ausgabe Nr. {next_num}, Datum {today}).
+Nutze zusätzlich deine Google-Suche gezielt für die wichtigsten X (Twitter) Tech/KI-Diskussionen der letzten 24 Stunden!
+
+REGELN (STRENG EINHALTEN):
+1. Sprache: Deutsch, seriöser moderner Zeitungsstil, ausführlich und angenehm lesbar.
+2. KEINE DUPLIKATE: Wiederhole nichts, was schon im Gedächtnis (covered) steht, außer es gibt ein echtes neues Update für die Updates-Seite!
+3. REIHENFOLGE DER SEITEN:
+   - Seite 1: Titelseite mit Themenweiser (front_page.toc) – besondere Highlights NUR mit "underlined": true markieren (kein "HIGHLIGHT"-Wort!).
+   - Seiten 2-3: Tech (höchste Priorität: Reddit, X/Twitter, GitHub, Produkt-Launches, KI, Hardware).
+   - Seite 4: Updates & Dossiers (section: "updates") – nur echte neue Entwicklungen zu laufenden Themen + 1 Satz "recap", status: "active" oder "concluded".
+   - Seite 5: Österreich (section: "oesterreich").
+   - Seite 6: Welt & Wirtschaft (section: "welt_wirtschaft", Fokus auf Wirtschaft & Märkte).
+4. SPANNUNGSBOGEN: Packe die coolsten/besten Themen NICHT alle direkt aneinander, sondern verteile sie über alle Seiten!
+5. BILDER: Nutze NUR echte image_url aus den Rohdaten (z. B. Reddit-Bilder, GitHub-Previews, Pressefotos) als "image": {{"source_url": "...", "caption": "...", "credit": "..."}}. Wenn kein echtes Bild vorhanden ist, lass "image" weg.
+
+BEREITS BERICHTET (NICHT WIEDERHOLEN):
+{json.dumps(covered.get("items", [])[-80:], ensure_ascii=False)}
+
+LAUFENDE DOSSIERS:
+{json.dumps(dossiers.get("dossiers", []), ensure_ascii=False)}
+
+ROHDATEN VON HEUTE:
+{json.dumps(raw_items[:95], ensure_ascii=False)}
+
+Gib AUSSCHLIESSLICH ein einzelnes gültiges JSON-Objekt mit genau dieser Struktur zurück:
+{{
+  "edition": {{
+    "edition_number": {next_num},
+    "date": "{today}",
+    "published_at": "{today}T05:00:00+01:00",
+    "title": "Morgenblatt",
+    "front_page": {{
+      "lead_story_id": "tech-1",
+      "toc": [{{"section": "TECH", "headline": "...", "page": 1, "underlined": true, "article_id": "tech-1"}}]
+    }},
+    "pages": [
+      {{
+        "page_number": 2,
+        "section": "tech",
+        "section_label": "Tech · KI, Reddit & X",
+        "articles": [
+          {{
+            "id": "tech-1",
+            "kicker": "KATEGORIE",
+            "headline": "...",
+            "subheadline": "...",
+            "body": ["Absatz 1...", "Absatz 2..."],
+            "is_highlight": true,
+            "image": {{"source_url": "https://...", "caption": "...", "credit": "..."}},
+            "sources": [{{"label": "Quelle", "url": "https://..."}}]
+          }}
+        ]
+      }}
+    ]
+  }},
+  "new_covered": [{{"date": "{today}", "id": "tech-1", "topic": "Kurzbeschreibung"}}],
+  "updated_dossiers": [{{"dossier_id": "...", "topic": "...", "status": "active", "last_updated": "{today}", "summary": "..."}}]
+}}"""
+
+    result = call_gemini(prompt, api_key)
+    edition = result["edition"]
+    ed_dir = ROOT / "public" / "editions" / today
+    img_dir = ed_dir / "images"
+    ed_dir.mkdir(parents=True, exist_ok=True)
+
+    # Echte Bilder lokal herunterladen
+    for pg in edition.get("pages", []):
+        for art in pg.get("articles", []):
+            img = art.get("image")
+            if isinstance(img, dict) and img.get("source_url"):
+                ext = ".png" if ".png" in img["source_url"].lower() else ".jpg"
+                fname = f"{re.sub(r'[^a-zA-Z0-9_-]', '', art.get('id', 'img'))}{ext}"
+                if download_image(img["source_url"], img_dir / fname):
+                    img["path"] = f"images/{fname}"
+                    img["remote_url"] = img.pop("source_url")
+                else:
+                    art.pop("image", None)
+
+    (ed_dir / "edition.json").write_text(json.dumps(edition, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Index & Gedächtnis aktualisieren
+    lead_hl = next((t["headline"] for t in edition.get("front_page", {}).get("toc", []) if t.get("article_id") == edition.get("front_page", {}).get("lead_story_id")), f"Ausgabe Nr. {next_num}")
+    index["latest"] = today
+    index["editions"].insert(0, {"edition_number": next_num, "date": today, "headline": lead_hl})
+    INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    covered["items"].extend(result.get("new_covered", []))
+    covered["items"] = covered["items"][-250:]
+    COVERED_PATH.write_text(json.dumps(covered, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if result.get("updated_dossiers"):
+        by_id = {d["dossier_id"]: d for d in dossiers.get("dossiers", [])}
+        for ud in result["updated_dossiers"]:
+            by_id[ud["dossier_id"]] = ud
+        dossiers["dossiers"] = list(by_id.values())
+        DOSSIERS_PATH.write_text(json.dumps(dossiers, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"Ausgabe Nr. {next_num} ({today}) erfolgreich erstellt!")
+
+
+if __name__ == "__main__":
+    main()
