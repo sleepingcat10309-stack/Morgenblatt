@@ -24,6 +24,7 @@ jobs:
       - name: Generate Today's Edition
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_NEW: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python3 scripts/generate_edition.py
 
       - name: Commit & Push New Edition

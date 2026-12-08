@@ -201,10 +201,18 @@ def main():
 
     now = datetime.datetime.now(ZoneInfo("Europe/Vienna"))
     today = now.strftime("%Y-%m-%d")
+    edition_id = today
     index = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
-    if any(e["date"] == today for e in index.get("editions", [])):
-        print(f"Ausgabe für {today} existiert bereits – überspringe.")
-        return
+    existing_dates = {e["date"] for e in index.get("editions", [])}
+    if edition_id in existing_dates:
+        if os.environ.get("FORCE_NEW") == "1":
+            suffix = 2
+            while f"{today}-{suffix}" in existing_dates:
+                suffix += 1
+            edition_id = f"{today}-{suffix}"
+        else:
+            print(f"Ausgabe für {today} existiert bereits – überspringe.")
+            return
 
     next_num = (max((e.get("edition_number", 0) for e in index.get("editions", [])), default=0)) + 1
     covered = json.loads(COVERED_PATH.read_text(encoding="utf-8"))
@@ -273,7 +281,8 @@ Gib AUSSCHLIESSLICH ein einzelnes gültiges JSON-Objekt mit genau dieser Struktu
 
     result = call_gemini(prompt, api_key)
     edition = result["edition"]
-    ed_dir = ROOT / "public" / "editions" / today
+    edition["date"] = edition_id
+    ed_dir = ROOT / "public" / "editions" / edition_id
     img_dir = ed_dir / "images"
     ed_dir.mkdir(parents=True, exist_ok=True)
 
@@ -294,8 +303,8 @@ Gib AUSSCHLIESSLICH ein einzelnes gültiges JSON-Objekt mit genau dieser Struktu
 
     # Index & Gedächtnis aktualisieren
     lead_hl = next((t["headline"] for t in edition.get("front_page", {}).get("toc", []) if t.get("article_id") == edition.get("front_page", {}).get("lead_story_id")), f"Ausgabe Nr. {next_num}")
-    index["latest"] = today
-    index["editions"].insert(0, {"edition_number": next_num, "date": today, "headline": lead_hl})
+    index["latest"] = edition_id
+    index["editions"].insert(0, {"edition_number": next_num, "date": edition_id, "headline": lead_hl})
     INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
 
     covered["items"].extend(result.get("new_covered", []))
