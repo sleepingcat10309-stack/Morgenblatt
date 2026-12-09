@@ -1,0 +1,258 @@
+{
+  "edition_number": 5,
+  "date": "2026-12-09",
+  "published_at": "2026-12-09T18:41:01+01:00",
+  "title": "Morgenblatt",
+  "front_page": {
+    "lead_story_id": "tech-1",
+    "toc": [
+      {
+        "section": "TECH",
+        "headline": "Codex CLI könnte bald Dots unterstützen",
+        "page": 1,
+        "underlined": true,
+        "article_id": "tech-1"
+      },
+      {
+        "section": "TECH",
+        "headline": "MFlashKV rückt den Speicher für KI-Modelle in den Fokus",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-2"
+      },
+      {
+        "section": "TECH",
+        "headline": "KI soll passende Patientinnen und Patienten für Studien finden",
+        "page": 2,
+        "underlined": false,
+        "article_id": "tech-3"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Stocker kündigt einen „Herbst der Ergebnisse“ an",
+        "page": 5,
+        "underlined": true,
+        "article_id": "at-1"
+      },
+      {
+        "section": "ÖSTERREICH",
+        "headline": "Nationalrat beschließt Reform des Wehrdienstes",
+        "page": 5,
+        "underlined": false,
+        "article_id": "at-2"
+      },
+      {
+        "section": "WELT & WIRTSCHAFT",
+        "headline": "Dax nähert sich 26.000 Punkten – Fed-Ausblick rückt ins Zentrum",
+        "page": 6,
+        "underlined": true,
+        "article_id": "ww-1"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page_number": 2,
+      "section": "tech",
+      "section_label": "Tech · Reddit, X & KI",
+      "articles": [
+        {
+          "id": "tech-1",
+          "kicker": "KI-ENTWICKLUNG",
+          "headline": "Codex CLI könnte bald Dots unterstützen",
+          "subheadline": "Ein neuer Hinweis auf eine Erweiterung des OpenAI-Programmierwerkzeugs deutet auf mehr Komfort beim Arbeiten mit Dateien und Änderungen direkt im Terminal.",
+          "body": [
+            "OpenAI bereitet offenbar die Unterstützung von Dots für Codex CLI vor. Das berichtet TestingCatalog unter Berufung auf Hinweise zur Entwicklung des Werkzeugs. Was genau sich hinter der Funktion verbirgt und wann sie verfügbar sein soll, ist bislang nicht näher erläutert. Die knappe Ankündigung lässt daher vorerst mehr Fragen offen, als sie beantwortet.",
+            "Codex CLI richtet sich an Entwicklerinnen und Entwickler, die KI-Unterstützung in ihre Arbeitsabläufe über die Kommandozeile einbinden wollen. Eine neue Funktion wäre vor allem dann relevant, wenn sie den Umgang mit Änderungen, Dateikontext oder Werkzeugaufrufen vereinfacht. Bis OpenAI Details veröffentlicht, bleibt die Meldung ein früher Ausblick – und ein weiterer Hinweis darauf, dass KI-Assistenten zunehmend dort arbeiten sollen, wo Code entsteht."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/tech-1.jpg",
+            "remote_url": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+            "caption": "KI-Programmierassistenten rücken näher an den Arbeitsalltag im Terminal.",
+            "credit": "Illustration"
+          },
+          "sources": [
+            {
+              "label": "TestingCatalog AI News",
+              "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQM3Q2MUhjNklDT0RmUlNTTGF3Z0pwZWltWTR1YS1ZZXcySnpOVXBtMUZxRFYyZ1dqdXRrZmVEY293cmhNRTljZk8xLVY3OUxvRENvdDk0a0x2VGFmbFpRQU9CbF82eFJ1QVZLM0sxZXVPbGtHbTlDS2xMaVplakR4TVRtSVpuamVLellKUFJDbw?oc=5"
+            }
+          ]
+        },
+        {
+          "id": "tech-2",
+          "kicker": "OPEN SOURCE",
+          "headline": "MFlashKV rückt den Speicher für KI-Modelle in den Fokus",
+          "subheadline": "Das viel beachtete GitHub-Projekt von MiniMax verweist auf eine der entscheidenden technischen Fragen beim Betrieb großer Sprachmodelle: den Umgang mit Zwischenergebnissen.",
+          "body": [
+            "Das Projekt MFlashKV von MiniMax-AI zählt auf GitHub zu den stark beachteten neuen Repositorien. Der Name verweist auf den sogenannten Key-Value-Cache, in dem Sprachmodelle während einer Unterhaltung bereits berechnete Informationen zwischenspeichern. Solche Speicherstrukturen können beeinflussen, wie schnell ein Modell antwortet und wie effizient sich lange Kontexte verarbeiten lassen.",
+            "Aus den verfügbaren Angaben geht noch nicht hervor, welche konkreten Leistungswerte oder Einsatzbedingungen MFlashKV bietet. Der Zuspruch auf der Plattform ist deshalb kein unabhängiger Qualitätsnachweis. Er zeigt aber, wie stark sich die Arbeit an KI inzwischen auch auf Infrastruktur verlagert: Neben größeren Modellen entscheiden Optimierungen bei Speicher und Laufzeit darüber, wie teuer und praktikabel ein Dienst im Alltag wird."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/tech-2.jpg",
+            "remote_url": "https://opengraph.githubassets.com/1/MiniMax-AI/MFlashKV",
+            "caption": "Das MiniMax-Projekt MFlashKV ist auf GitHub verfügbar.",
+            "credit": "GitHub / MiniMax-AI"
+          },
+          "sources": [
+            {
+              "label": "GitHub: MiniMax-AI/MFlashKV",
+              "url": "https://github.com/MiniMax-AI/MFlashKV"
+            }
+          ]
+        },
+        {
+          "id": "tech-3",
+          "kicker": "ROBOTIK & AUTOMATISIERUNG",
+          "headline": "KI soll passende Patientinnen und Patienten für Studien finden",
+          "subheadline": "Der neue klinische Studienagent von Knowtex soll die Vorauswahl automatisieren – doch medizinische Entscheidungen brauchen weiterhin nachvollziehbare Kontrolle.",
+          "body": [
+            "Das Unternehmen Knowtex hat einen KI-Agenten vorgestellt, der Patientinnen und Patienten für klinische Studien identifizieren und passenden Untersuchungen zuordnen soll. Laut Fierce Healthcare übernimmt das System Teile der Vorauswahl, für die Forschungsteams bislang medizinische Informationen mit Studienkriterien abgleichen müssen. Damit zielt das Produkt auf einen Engpass: Geeignete Teilnehmende zu finden, kostet Zeit und kann den Start einer Studie verzögern.",
+            "Automatisierung kann den Suchprozess beschleunigen, ersetzt aber nicht die sorgfältige Prüfung von Einschlusskriterien und Gesundheitsdaten. Entscheidend wird sein, wie verlässlich der Agent mit unvollständigen oder unterschiedlich dokumentierten Angaben umgeht und ob sich seine Vorschläge erklären lassen. Gerade im klinischen Umfeld müssen Datenschutz, menschliche Verantwortung und die Möglichkeit zur Korrektur Teil des Betriebs sein – nicht nachträgliche Ergänzungen."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/tech-3.jpg",
+            "remote_url": "https://lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc=s0-w300-rw",
+            "caption": "KI kann die Suche nach geeigneten Teilnehmenden beschleunigen.",
+            "credit": "Illustration"
+          },
+          "sources": [
+            {
+              "label": "Fierce Healthcare",
+              "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZk84cFRIbzJwVTNCYUtKUTF6MkJ2N181UVRkbGpSaFdIY3RaREJfMkdTUjcxai0wU2Q4c01HREhfajh2c2RLTVNpVVN4eURFM3Q3X28yN0kwa3lOMmlIZHhuTWJPdC1UVTltWDMwa0E5TG1nLWNOdjZHRFlxTGlIaEZCeC1ERlZReGxNa28yQU1YOXdQdFM0RFpVTVhJQWFtdzB4QWJkTlhEUWxQeFAyTVpVRkdqSW1xa19lVk9SOFlGWHk3dUpn?oc=5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "section": "tech",
+      "section_label": "Tech · Hardware, GitHub & Zukunft",
+      "articles": []
+    },
+    {
+      "page_number": 4,
+      "section": "updates",
+      "section_label": "Updates & Dossiers",
+      "updates": []
+    },
+    {
+      "page_number": 5,
+      "section": "oesterreich",
+      "section_label": "Österreich",
+      "articles": [
+        {
+          "id": "at-1",
+          "kicker": "POLITIK",
+          "headline": "Stocker kündigt einen „Herbst der Ergebnisse“ an",
+          "subheadline": "Der Kanzler setzt auf sichtbare Fortschritte – entscheidend wird sein, ob aus dem politischen Versprechen konkrete Beschlüsse werden.",
+          "body": [
+            "Bundeskanzler Christian Stocker stellt den politischen Herbst unter das Motto „Herbst der Ergebnisse“. Die Ankündigung soll signalisieren, dass die Regierung Vorhaben nicht nur diskutieren, sondern in greifbare Maßnahmen übersetzen will.",
+            "Welche Projekte dabei Vorrang haben und woran sich der Erfolg messen lässt, geht aus den vorliegenden Angaben nicht hervor. Für die Regierung wird damit die Umsetzung zum Prüfstein: Ankündigungen schaffen Erwartungen, doch erst Beschlüsse und ihre Wirkung im Alltag liefern Ergebnisse."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/at-1.png",
+            "remote_url": "https://orf.at/mojo/1_4_1/storyserver//news/common/images/og-fallback-news.png",
+            "caption": "Der Kanzler setzt auf sichtbare Fortschritte – entscheidend wird sein, ob aus dem politischen Versprechen konkrete Beschlüsse werden.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450571/"
+            }
+          ]
+        },
+        {
+          "id": "at-2",
+          "kicker": "SICHERHEIT",
+          "headline": "Nationalrat beschließt Reform des Wehrdienstes",
+          "subheadline": "Mit dem Beschluss ist die Reform parlamentarisch verabschiedet. Welche Änderungen im Einzelnen greifen, muss die Umsetzung zeigen.",
+          "body": [
+            "Der Nationalrat hat die Wehrdienstreform verabschiedet. Damit ist eine zentrale parlamentarische Etappe erreicht; der Beschluss setzt den Rahmen für die nächsten Schritte bei Organisation und Vollzug des Wehrdienstes.",
+            "Die vorliegenden Informationen nennen keine Details zu konkreten Fristen oder Änderungen für Betroffene. Für die Praxis werden daher die Ausgestaltung und die Kommunikation der zuständigen Stellen entscheidend sein – ebenso die Frage, ob die Reform ihre erklärten Ziele tatsächlich erreicht."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/at-2.png",
+            "remote_url": "https://orf.at/mojo/1_4_1/storyserver//news/common/images/og-fallback-news.png",
+            "caption": "Mit dem Beschluss ist die Reform parlamentarisch verabschiedet. Welche Änderungen im Einzelnen greifen, muss die Umsetzung zeigen.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450567/"
+            }
+          ]
+        },
+        {
+          "id": "at-3",
+          "kicker": "GESELLSCHAFT",
+          "headline": "Greenpeace und Vier Pfoten sehen wenig Chancen für Böllerverbot",
+          "subheadline": "Die Debatte um Verletzungen, Tierleid, Feinstaub und Schmuggel flammt vor dem Jahreswechsel erneut auf.",
+          "body": [
+            "Ein generelles Böllerverbot hat laut der vorliegenden Einschätzung geringe politische Chancen. Greenpeace und Vier Pfoten präsentierten am Mittwoch eine Umfrage und verweisen auf die Belastungen durch Feuerwerk: Verletzungen, Stress für Tiere und Feinstaub gehören zu den wiederkehrenden Argumenten in der jährlichen Debatte.",
+            "Zugleich erschwert der illegale Handel die Durchsetzung möglicher Beschränkungen. Die Diskussion dürfte sich damit erneut um die Abwägung zwischen privatem Feuerwerk, öffentlicher Sicherheit und wirksamer Kontrolle drehen."
+          ],
+          "is_highlight": false,
+          "image": {
+            "path": "images/at-3.jpg",
+            "remote_url": "https://ibs.orf.at/news?image=https%3A%2F%2Fassets.orf.at%2Fmims%2F2026%2F50%2F24%2Fcrops%2Fw%3D1200%2Ch%3D630%2Cq%3D75%2F3277610_master_1272724_imago0383443270h.jpg%3Fs%3Dcb59cd9cc5a5b5f9ee578817a1d2784e3453510c",
+            "caption": "Die Debatte um Verletzungen, Tierleid, Feinstaub und Schmuggel flammt vor dem Jahreswechsel erneut auf.",
+            "credit": "ORF News"
+          },
+          "sources": [
+            {
+              "label": "ORF News",
+              "url": "https://orf.at/stories/3450503/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "section": "welt_wirtschaft",
+      "section_label": "Welt & Wirtschaft",
+      "articles": [
+        {
+          "id": "ww-1",
+          "kicker": "MÄRKTE",
+          "headline": "Dax nähert sich 26.000 Punkten – Fed-Ausblick rückt ins Zentrum",
+          "subheadline": "Der deutsche Leitindex schloss im Plus und überschritt zeitweise die umkämpfte Marke. Anleger warten nun auf Hinweise zum Zinskurs im kommenden Jahr.",
+          "body": [
+            "Der Dax legte vor der Zinsentscheidung der US-Notenbank zu und näherte sich der Marke von 26.000 Punkten. Für die Märkte zählt an diesem Mittwoch nicht allein, ob die Federal Reserve den Leitzins verändert: Mindestens ebenso wichtig ist, wie sie den weiteren Kurs für das kommende Jahr beschreibt.",
+            "Die geldpolitische Abwägung ist heikel. Hartnäckige Inflation spricht gegen eine vorschnelle Lockerung, während Sorgen um die Tragfähigkeit des KI-Geschäfts und die Konjunktur die Risikobereitschaft dämpfen. Ein restriktiver Ausblick könnte Bewertungen belasten; Signale für sinkende Zinsen würden umgekehrt die Hoffnung auf günstigere Finanzierung stärken.",
+            "Auch an der Wall Street hielten sich Anleger vor dem Entscheid zurück. Die geringe Bewegung unterstreicht, wie stark sich kurzfristige Marktpositionen an der Fed-Kommunikation ausrichten. Für Unternehmen und Investoren bleibt damit die Frage offen, ob die Zinsen 2027 schneller sinken, als es die Inflationslage derzeit nahelegt."
+          ],
+          "is_highlight": true,
+          "image": {
+            "path": "images/ww-1.jpg",
+            "remote_url": "https://images.handelsblatt.com/bckzfpdOn42n/cover/900/506/0/1/0/0/0.5/0.5/graph-aktienkurs-aktienchart-dax-online-dax-bericht.jpg",
+            "caption": "Der deutsche Leitindex schloss im Plus und überschritt zeitweise die umkämpfte Marke. Anleger warten nun auf Hinweise zum Zinskurs im kommenden Jahr.",
+            "credit": "Quelle"
+          },
+          "sources": [
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/finanzen/maerkte/marktberichte/dax-aktuell-dax-schliesst-im-plus-und-kratzt-an-26.000-punkte-marke/100276239.html"
+            },
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/finanzen/maerkte/federal-reserve-droht-ein-schrecklicher-fehler-bei-der-zinspolitik/100274502.html"
+            },
+            {
+              "label": "Handelsblatt",
+              "url": "https://www.handelsblatt.com/finanzen/maerkte/marktberichte/dow-sp-500-nasdaq-us-boersen-kaum-bewegt-fuer-nvidia-endet-eine-wichtige-frist/100276328.html"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

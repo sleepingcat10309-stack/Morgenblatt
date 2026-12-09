@@ -1,6 +1,11 @@
 {
-  "latest": "2026-12-08-4",
+  "latest": "2026-12-09",
   "editions": [
+    {
+      "edition_number": 5,
+      "date": "2026-12-09",
+      "headline": "Codex CLI könnte bald Dots unterstützen"
+    },
     {
       "edition_number": 4,
       "date": "2026-12-08-4",
